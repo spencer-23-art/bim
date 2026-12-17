@@ -1,0 +1,238 @@
+{
+  "$defs": {
+    "ConsistencyIssue": {
+      "properties": {
+        "severity": {
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "element_kind": {
+          "title": "Element Kind",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "expected": {
+          "default": null,
+          "title": "Expected"
+        },
+        "actual": {
+          "default": null,
+          "title": "Actual"
+        },
+        "delta_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delta Mm"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "severity",
+        "business_id",
+        "element_kind",
+        "code",
+        "metric",
+        "message"
+      ],
+      "title": "ConsistencyIssue",
+      "type": "object"
+    },
+    "ModelingError": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "element_kind": {
+          "title": "Element Kind",
+          "type": "string"
+        },
+        "error_code": {
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "fatal": {
+          "default": false,
+          "title": "Fatal",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "business_id",
+        "element_kind",
+        "error_code",
+        "message"
+      ],
+      "title": "ModelingError",
+      "type": "object"
+    },
+    "Point2D": {
+      "properties": {
+        "x_mm": {
+          "title": "X Mm",
+          "type": "number"
+        },
+        "y_mm": {
+          "title": "Y Mm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x_mm",
+        "y_mm"
+      ],
+      "title": "Point2D",
+      "type": "object"
+    },
+    "RecognitionFailure": {
+      "properties": {
+        "failure_id": {
+          "title": "Failure Id",
+          "type": "string"
+        },
+        "stage": {
+          "title": "Stage",
+          "type": "string"
+        },
+        "element_kind": {
+          "title": "Element Kind",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "dxf_handles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dxf Handles",
+          "type": "array"
+        },
+        "raw_text": {
+          "default": "",
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "location_mm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point2D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "failure_id",
+        "stage",
+        "element_kind",
+        "message"
+      ],
+      "title": "RecognitionFailure",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "passed": {
+      "title": "Passed",
+      "type": "boolean"
+    },
+    "checked_at": {
+      "title": "Checked At",
+      "type": "string"
+    },
+    "expected_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Expected Counts",
+      "type": "object"
+    },
+    "actual_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Actual Counts",
+      "type": "object"
+    },
+    "matched_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Matched Counts",
+      "type": "object"
+    },
+    "max_coord_delta_mm": {
+      "default": 0.0,
+      "title": "Max Coord Delta Mm",
+      "type": "number"
+    },
+    "max_dim_delta_mm": {
+      "default": 0.0,
+      "title": "Max Dim Delta Mm",
+      "type": "number"
+    },
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/ConsistencyIssue"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "recognition_failures": {
+      "items": {
+        "$ref": "#/$defs/RecognitionFailure"
+      },
+      "title": "Recognition Failures",
+      "type": "array"
+    },
+    "modeling_errors": {
+      "items": {
+        "$ref": "#/$defs/ModelingError"
+      },
+      "title": "Modeling Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "passed",
+    "expected_counts",
+    "actual_counts",
+    "matched_counts"
+  ],
+  "title": "ConsistencyReport",
+  "type": "object"
+}

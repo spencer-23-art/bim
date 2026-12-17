@@ -1,0 +1,2962 @@
+{
+  "A10107": [
+    {
+      "tag": "N1",
+      "pipe": "HA-10102-J",
+      "tip_xyz": [
+        49854.0,
+        44600.0,
+        105390.0
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "HA-10103-J",
+      "tip_xyz": [
+        49975.0,
+        44600.0,
+        105028.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "A10108A": [
+    {
+      "tag": "N1",
+      "pipe": "HA-10104a-J",
+      "tip_xyz": [
+        48575.0,
+        47550.0,
+        100549.0
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "A10108B": [
+    {
+      "tag": "N1",
+      "pipe": "HA-10104b-J",
+      "tip_xyz": [
+        49574.0,
+        47550.0,
+        100390.0
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "A10109": [
+    {
+      "tag": "IN",
+      "pipe": "PL-10106-J",
+      "tip_xyz": [
+        49310.0,
+        47742.0,
+        99828.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "nwd_exact_recalibrated"
+    }
+  ],
+  "C10101": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10116",
+      "tip_xyz": [
+        44700.0,
+        26472.0,
+        1510.0
+      ],
+      "od_mm": 820.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "WG-10101",
+      "tip_xyz": [
+        45584.0,
+        26500.0,
+        2513.0
+      ],
+      "od_mm": 1020.0,
+      "noz_dir": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "C10102": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10121",
+      "tip_xyz": [
+        49182.0,
+        56200.0,
+        117380.0
+      ],
+      "od_mm": 820.0,
+      "noz_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "WG-10102",
+      "tip_xyz": [
+        49818.0,
+        55447.0,
+        118423.0
+      ],
+      "od_mm": 820.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 576.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "C10104": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10133",
+      "tip_xyz": [
+        67000.0,
+        16635.0,
+        1740.0
+      ],
+      "od_mm": 1020.0,
+      "noz_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "WG-10104",
+      "tip_xyz": [
+        67874.0,
+        16980.0,
+        2547.0
+      ],
+      "od_mm": 1020.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "C10105": [
+    {
+      "tag": "N1",
+      "pipe": "CCA-10102",
+      "tip_xyz": [
+        77100.0,
+        30736.5,
+        19820.0
+      ],
+      "od_mm": 273.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 611.7,
+      "source": "calibrated_existing"
+    }
+  ],
+  "D10101": [
+    {
+      "tag": "N1",
+      "pipe": "SC05-10102-H",
+      "tip_xyz": [
+        40258.1,
+        26634.0,
+        2394.8
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "TG-10116",
+      "tip_xyz": [
+        39915.2,
+        26164.0,
+        6090.5
+      ],
+      "od_mm": 1020.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "CA-10103",
+      "tip_xyz": [
+        40427.1,
+        29150.0,
+        8278.5
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "added_loop"
+    },
+    {
+      "tag": "N4",
+      "pipe": "S05-10102-H",
+      "tip_xyz": [
+        40394.6,
+        29649.9,
+        8704.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "added_loop"
+    },
+    {
+      "tag": "N5",
+      "pipe": "TG-10115",
+      "tip_xyz": [
+        39415.0,
+        39540.0,
+        7090.0
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 1340.0,
+      "source": "reassigned_to_D10101"
+    }
+  ],
+  "D10102": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10120",
+      "tip_xyz": [
+        48080.0,
+        47000.0,
+        110998.0
+      ],
+      "od_mm": 820.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "TG-10121",
+      "tip_xyz": [
+        47670.0,
+        55191.0,
+        110998.0
+      ],
+      "od_mm": 820.0,
+      "noz_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "CA-10104",
+      "tip_xyz": [
+        47079.0,
+        48865.5,
+        114869.0
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 9.6,
+      "source": "added_vertex"
+    }
+  ],
+  "D10103": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10133",
+      "tip_xyz": [
+        61665.0,
+        14014.0,
+        6054.0
+      ],
+      "od_mm": 1020.0,
+      "noz_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "CA-10105",
+      "tip_xyz": [
+        59075.0,
+        26121.0,
+        8278.5
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "added_loop"
+    },
+    {
+      "tag": "N3",
+      "pipe": "S05-10104-H",
+      "tip_xyz": [
+        59475.0,
+        25859.1,
+        8704.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "added_loop"
+    },
+    {
+      "tag": "N4",
+      "pipe": "SC05-10104-H",
+      "tip_xyz": [
+        62175.0,
+        25634.0,
+        2428.1
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 155.1,
+      "source": "added_loop"
+    }
+  ],
+  "E10101": [
+    {
+      "tag": "N1",
+      "pipe": "CCA-10102a",
+      "tip_xyz": [
+        77100.0,
+        28398.0,
+        18575.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.0,
+        -0.7071,
+        -0.7071
+      ],
+      "gap_to_eq_mm": 214.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "CCA-10102b",
+      "tip_xyz": [
+        77100.0,
+        28266.5,
+        15529.0
+      ],
+      "od_mm": 89.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 82.5,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "TG-10125",
+      "tip_xyz": [
+        77822.5,
+        27170.0,
+        25582.0
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 302.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N4",
+      "pipe": "TG-10125a",
+      "tip_xyz": [
+        77100.0,
+        26729.0,
+        14460.0
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 21.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N5",
+      "pipe": "CWR-10103-F",
+      "tip_xyz": [
+        77776.0,
+        28500.0,
+        23784.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 316.0,
+      "source": "added_loop"
+    },
+    {
+      "tag": "N6",
+      "pipe": "CWS-10103-F",
+      "tip_xyz": [
+        78296.0,
+        28233.5,
+        15668.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 351.5,
+      "source": "added_loop"
+    }
+  ],
+  "L10129A": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10129",
+      "tip_xyz": [
+        72780.5,
+        42700.0,
+        20714.7
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        -0.0352,
+        0.0,
+        0.9994
+      ],
+      "gap_to_eq_mm": 899.0,
+      "source": "added_vertex"
+    }
+  ],
+  "M10116": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10122",
+      "tip_xyz": [
+        73677.9,
+        35002.2,
+        5201.4
+      ],
+      "od_mm": 1020.0,
+      "noz_dir": [
+        0.7071,
+        0.7071,
+        -0.0
+      ],
+      "gap_to_eq_mm": 322.8,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "TG-10132",
+      "tip_xyz": [
+        72800.0,
+        27631.0,
+        4870.4
+      ],
+      "od_mm": 1020.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "M10117": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10123",
+      "tip_xyz": [
+        77262.5,
+        12055.7,
+        17051.5
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 1569.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "TG-10124",
+      "tip_xyz": [
+        75705.0,
+        17405.1,
+        11650.6
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        0.0,
+        0.5344,
+        -0.8452
+      ],
+      "gap_to_eq_mm": 1004.9,
+      "source": "added_vertex"
+    }
+  ],
+  "M10118A": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10124a",
+      "tip_xyz": [
+        75562.5,
+        17555.7,
+        10051.5
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 69.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "M10118B": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10124b",
+      "tip_xyz": [
+        78962.5,
+        17555.7,
+        10051.5
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 69.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "M10119": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10128",
+      "tip_xyz": [
+        77100.0,
+        34167.5,
+        8030.0
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 167.5,
+      "source": "calibrated_existing"
+    }
+  ],
+  "M10120": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10127",
+      "tip_xyz": [
+        77600.0,
+        42504.6,
+        5057.0
+      ],
+      "od_mm": 426.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "P10101A": [
+    {
+      "tag": "N1",
+      "pipe": "XD-10101-F",
+      "tip_xyz": [
+        50259.0,
+        47150.0,
+        116500.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "XD-10102-F",
+      "tip_xyz": [
+        50249.5,
+        47200.0,
+        116675.0
+      ],
+      "od_mm": 250.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 138.2,
+      "source": "calibrated_existing"
+    }
+  ],
+  "P10101B": [
+    {
+      "tag": "N1",
+      "pipe": "XD-10103-F",
+      "tip_xyz": [
+        50259.0,
+        42650.0,
+        116500.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "XD-10104-F",
+      "tip_xyz": [
+        50249.5,
+        42700.0,
+        116675.0
+      ],
+      "od_mm": 250.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 138.2,
+      "source": "calibrated_existing"
+    }
+  ],
+  "P10102A": [
+    {
+      "tag": "N1",
+      "pipe": "CWS-10101a-F",
+      "tip_xyz": [
+        73206.5,
+        53805.0,
+        18650.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 106.5,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "CWS-10102a-F",
+      "tip_xyz": [
+        73000.0,
+        53805.0,
+        18981.5
+      ],
+      "od_mm": 89.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 144.7,
+      "source": "calibrated_existing"
+    }
+  ],
+  "P10102B": [
+    {
+      "tag": "N1",
+      "pipe": "CWS-10101b-F",
+      "tip_xyz": [
+        73206.5,
+        52000.0,
+        18650.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 106.5,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "CWS-10102b-F",
+      "tip_xyz": [
+        73000.0,
+        52000.0,
+        18981.5
+      ],
+      "od_mm": 89.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 144.7,
+      "source": "calibrated_existing"
+    }
+  ],
+  "P10103A": [
+    {
+      "tag": "N1",
+      "pipe": "SC05-10106a-H",
+      "tip_xyz": [
+        65200.5,
+        57200.0,
+        360.0
+      ],
+      "od_mm": 80.0,
+      "noz_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 20.5,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "SC05-10107a-H",
+      "tip_xyz": [
+        65100.0,
+        57407.0,
+        415.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 44.4,
+      "source": "calibrated_existing"
+    }
+  ],
+  "P10103B": [
+    {
+      "tag": "N1",
+      "pipe": "SC05-10106b-H",
+      "tip_xyz": [
+        65180.0,
+        56276.2,
+        328.4
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "SC05-10107b-H",
+      "tip_xyz": [
+        65100.0,
+        55993.0,
+        415.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 44.4,
+      "source": "calibrated_existing"
+    }
+  ],
+  "R10101": [
+    {
+      "tag": "N1",
+      "pipe": "DW-10102-F",
+      "tip_xyz": [
+        49041.0,
+        39708.8,
+        112801.6
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "HA-10101-J",
+      "tip_xyz": [
+        50776.2,
+        41331.2,
+        111621.0
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "PL-10101",
+      "tip_xyz": [
+        49311.1,
+        40437.8,
+        109802.7
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        -0.8576,
+        -0.1205,
+        -0.5
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N5",
+      "pipe": "PL-10104-J",
+      "tip_xyz": [
+        49720.5,
+        40811.9,
+        109341.8
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.0393,
+        -0.8651,
+        0.5
+      ],
+      "gap_to_eq_mm": 68.2,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N6",
+      "pipe": "S10-10103-H",
+      "tip_xyz": [
+        48993.7,
+        41178.5,
+        109679.5
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N7",
+      "pipe": "S10-10105-H",
+      "tip_xyz": [
+        48325.5,
+        40250.0,
+        112320.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N8",
+      "pipe": "S10-10106-H",
+      "tip_xyz": [
+        48353.5,
+        39761.7,
+        112396.0
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N9",
+      "pipe": "S10-10111-H",
+      "tip_xyz": [
+        50695.0,
+        41234.1,
+        112000.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N10",
+      "pipe": "S10-10112-H",
+      "tip_xyz": [
+        50509.8,
+        41397.9,
+        114209.9
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N11",
+      "pipe": "SC10-10102-H",
+      "tip_xyz": [
+        49336.9,
+        40115.8,
+        109769.9
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N12",
+      "pipe": "SC10-10103-H",
+      "tip_xyz": [
+        48878.2,
+        40017.6,
+        109889.1
+      ],
+      "od_mm": 89.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N13",
+      "pipe": "TG-10117",
+      "tip_xyz": [
+        49164.7,
+        40780.3,
+        112807.6
+      ],
+      "od_mm": 530.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N14",
+      "pipe": "UM-10101-J",
+      "tip_xyz": [
+        49264.7,
+        39719.7,
+        112801.6
+      ],
+      "od_mm": 89.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "R10102": [
+    {
+      "tag": "N1",
+      "pipe": "DW-10103-F",
+      "tip_xyz": [
+        49521.3,
+        42739.1,
+        108099.1
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "HA-10101-J",
+      "tip_xyz": [
+        50299.8,
+        41943.8,
+        108158.5
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        -0.1591,
+        0.2047,
+        -0.9658
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "HA-10102-J",
+      "tip_xyz": [
+        49178.5,
+        43866.4,
+        106476.1
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N4",
+      "pipe": "HA-10103-J",
+      "tip_xyz": [
+        49975.0,
+        44600.0,
+        105028.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 395.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N5",
+      "pipe": "PL-10102",
+      "tip_xyz": [
+        50643.4,
+        42707.9,
+        105143.8
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        0.866,
+        -0.0,
+        -0.5001
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N6",
+      "pipe": "PL-10105-J",
+      "tip_xyz": [
+        50008.8,
+        43234.3,
+        104541.8
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.4406,
+        -0.7456,
+        0.5
+      ],
+      "gap_to_eq_mm": 268.2,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N7",
+      "pipe": "S10-10107-H",
+      "tip_xyz": [
+        50295.0,
+        41330.5,
+        107620.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N8",
+      "pipe": "S10-10108-H",
+      "tip_xyz": [
+        50535.4,
+        41181.6,
+        107696.0
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 113.4,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N9",
+      "pipe": "S10-10113-H",
+      "tip_xyz": [
+        49295.0,
+        43750.0,
+        107800.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N10",
+      "pipe": "S10-10114-H",
+      "tip_xyz": [
+        49795.6,
+        43550.1,
+        105016.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N11",
+      "pipe": "SC10-10104-H",
+      "tip_xyz": [
+        50445.0,
+        42490.2,
+        104916.5
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N12",
+      "pipe": "SC10-10105-H",
+      "tip_xyz": [
+        50552.6,
+        42105.5,
+        105062.7
+      ],
+      "od_mm": 89.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N13",
+      "pipe": "TG-10118",
+      "tip_xyz": [
+        49764.7,
+        43280.3,
+        108118.5
+      ],
+      "od_mm": 426.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N14",
+      "pipe": "UM-10102-J",
+      "tip_xyz": [
+        49495.0,
+        42500.0,
+        107312.8
+      ],
+      "od_mm": 89.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "R10103": [
+    {
+      "tag": "N1",
+      "pipe": "DW-10104-F",
+      "tip_xyz": [
+        48271.8,
+        45739.6,
+        103596.3
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "HA-10103-J",
+      "tip_xyz": [
+        49591.8,
+        45140.4,
+        103734.9
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        -0.3718,
+        0.5243,
+        -0.7661
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "HA-10104a-J",
+      "tip_xyz": [
+        47949.2,
+        46795.8,
+        101801.5
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N4",
+      "pipe": "HA-10104b-J",
+      "tip_xyz": [
+        50040.8,
+        46795.8,
+        101611.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N5",
+      "pipe": "PL-10103",
+      "tip_xyz": [
+        48393.4,
+        45707.9,
+        100862.8
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        -0.866,
+        -0.0,
+        -0.5
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N6",
+      "pipe": "PL-10105-J",
+      "tip_xyz": [
+        48907.4,
+        45098.2,
+        103291.8
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.4406,
+        -0.7456,
+        0.5
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N7",
+      "pipe": "PL-10106-J",
+      "tip_xyz": [
+        48928.5,
+        45750.0,
+        100950.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.2136,
+        -0.8393,
+        0.5
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N8",
+      "pipe": "S10-10109-H",
+      "tip_xyz": [
+        47616.5,
+        45750.0,
+        103532.5
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 3.5,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N9",
+      "pipe": "S10-10110-H",
+      "tip_xyz": [
+        47663.5,
+        45393.2,
+        103196.0
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N10",
+      "pipe": "S10-10115-H",
+      "tip_xyz": [
+        47995.0,
+        46721.1,
+        102366.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N11",
+      "pipe": "S10-10116-H",
+      "tip_xyz": [
+        49001.4,
+        46721.1,
+        100516.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 344.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N12",
+      "pipe": "S10-10117-H",
+      "tip_xyz": [
+        49945.0,
+        46721.1,
+        102000.0
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N13",
+      "pipe": "SC10-10106-H",
+      "tip_xyz": [
+        48676.7,
+        45672.4,
+        100821.8
+      ],
+      "od_mm": 89.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 38.2,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N14",
+      "pipe": "SC10-10107-H",
+      "tip_xyz": [
+        48270.6,
+        45555.9,
+        100751.9
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 108.1,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N15",
+      "pipe": "TG-10119",
+      "tip_xyz": [
+        48475.0,
+        46280.3,
+        103602.3
+      ],
+      "od_mm": 426.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "T10101A": [
+    {
+      "tag": "N1",
+      "pipe": "DW-10106-F",
+      "tip_xyz": [
+        47503.3,
+        44308.3,
+        117750.0
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -0.7071,
+        -0.7071,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "WG-10102",
+      "tip_xyz": [
+        47789.0,
+        46306.0,
+        118200.0
+      ],
+      "od_mm": 820.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "WG-10103",
+      "tip_xyz": [
+        48395.0,
+        45200.0,
+        122806.0
+      ],
+      "od_mm": 820.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 26.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N4",
+      "pipe": "WW-10101",
+      "tip_xyz": [
+        48318.8,
+        46250.0,
+        116318.4
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N5",
+      "pipe": "XD-10101-F",
+      "tip_xyz": [
+        50053.0,
+        45200.0,
+        116500.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N6",
+      "pipe": "XD-10102",
+      "tip_xyz": [
+        49398.1,
+        45200.0,
+        121200.0
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N7",
+      "pipe": "XD-10102-F",
+      "tip_xyz": [
+        48395.0,
+        46252.2,
+        121200.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "T10101B": [
+    {
+      "tag": "N1",
+      "pipe": "DW-10107-F",
+      "tip_xyz": [
+        47503.3,
+        39808.3,
+        117750.0
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -0.7071,
+        -0.7071,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "WG-10103",
+      "tip_xyz": [
+        47789.0,
+        41806.0,
+        118200.0
+      ],
+      "od_mm": 820.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "WW-10102",
+      "tip_xyz": [
+        48318.8,
+        41750.0,
+        116318.4
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N4",
+      "pipe": "XD-10103-F",
+      "tip_xyz": [
+        50053.0,
+        40700.0,
+        116500.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N5",
+      "pipe": "XD-10104",
+      "tip_xyz": [
+        49398.1,
+        40700.0,
+        121200.0
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N6",
+      "pipe": "XD-10104-F",
+      "tip_xyz": [
+        48395.0,
+        41752.2,
+        121200.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N7",
+      "pipe": "DW-10105-F",
+      "tip_xyz": [
+        47223.5,
+        39564.0,
+        118528.5
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 46.5,
+      "source": "added_vertex"
+    },
+    {
+      "tag": "N8",
+      "pipe": "WW-10103",
+      "tip_xyz": [
+        46898.0,
+        41070.0,
+        116198.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 372.0,
+      "source": "added_loop"
+    }
+  ],
+  "T10102": [
+    {
+      "tag": "N1",
+      "pipe": "CWR-10101-F",
+      "tip_xyz": [
+        75465.6,
+        53805.0,
+        20900.0
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 209.4,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "CWS-10101-F",
+      "tip_xyz": [
+        75700.0,
+        53673.4,
+        22245.5
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "TANK_ROOF_WATER": [
+    {
+      "tag": "N1",
+      "pipe": "DW-10101-F",
+      "tip_xyz": [
+        45018.8,
+        37325.0,
+        124798.4
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10101": [],
+  "V10102": [],
+  "V10103": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10103",
+      "tip_xyz": [
+        13360.9,
+        32976.9,
+        -1469.6
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.6294,
+        0.3223,
+        -0.7071
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10104": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10104",
+      "tip_xyz": [
+        18539.5,
+        33042.3,
+        -2306.6
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.6872,
+        0.1668,
+        -0.7071
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10105": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10105",
+      "tip_xyz": [
+        22862.8,
+        33038.7,
+        -2305.2
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.687,
+        0.1675,
+        -0.7071
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10106": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10106",
+      "tip_xyz": [
+        27539.5,
+        33042.3,
+        -2206.6
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.6872,
+        0.1668,
+        -0.7071
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10107": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10107",
+      "tip_xyz": [
+        31862.8,
+        33038.7,
+        -2105.2
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.687,
+        0.1675,
+        -0.7071
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10108": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10108",
+      "tip_xyz": [
+        36537.2,
+        33038.7,
+        -2005.2
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.687,
+        0.1675,
+        -0.7071
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10109": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10109",
+      "tip_xyz": [
+        22862.8,
+        38871.3,
+        -2305.2
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.687,
+        -0.1675,
+        -0.7071
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10110": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10110",
+      "tip_xyz": [
+        27539.5,
+        38867.7,
+        -2206.6
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.6872,
+        -0.1668,
+        -0.7071
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10111": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10111",
+      "tip_xyz": [
+        31862.8,
+        38871.3,
+        -2255.2
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.687,
+        -0.1675,
+        -0.7071
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10112": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10112",
+      "tip_xyz": [
+        36537.2,
+        38871.3,
+        -2055.2
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.687,
+        -0.1675,
+        -0.7071
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10113": [
+    {
+      "tag": "N1",
+      "pipe": "S10-10101-H",
+      "tip_xyz": [
+        47511.3,
+        39931.1,
+        99338.5
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "S10-10102-H",
+      "tip_xyz": [
+        47483.6,
+        41492.6,
+        99338.5
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "S10-10103-H",
+      "tip_xyz": [
+        47483.6,
+        40642.6,
+        99338.5
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N4",
+      "pipe": "S10-10104-H",
+      "tip_xyz": [
+        47453.6,
+        41105.0,
+        99338.5
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N5",
+      "pipe": "SC10-10109-H",
+      "tip_xyz": [
+        47291.9,
+        41778.0,
+        98661.5
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N6",
+      "pipe": "VT-10101",
+      "tip_xyz": [
+        47697.5,
+        42350.0,
+        99797.5
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 162.7,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N7",
+      "pipe": "VT-10101-H",
+      "tip_xyz": [
+        47345.0,
+        42350.0,
+        99288.6
+      ],
+      "od_mm": 80.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10114": [
+    {
+      "tag": "N1",
+      "pipe": "SC10-10101-H",
+      "tip_xyz": [
+        45520.9,
+        34953.6,
+        95279.5
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 127.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "SC10-10110-H",
+      "tip_xyz": [
+        44422.0,
+        34600.0,
+        94300.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 318.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "VT-10104",
+      "tip_xyz": [
+        45823.5,
+        34600.0,
+        95375.0
+      ],
+      "od_mm": 76.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 222.5,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10115A": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10129a",
+      "tip_xyz": [
+        72500.0,
+        42700.0,
+        19204.5
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10115B": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10129b",
+      "tip_xyz": [
+        75850.0,
+        48000.0,
+        19204.5
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10115C": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10129c",
+      "tip_xyz": [
+        80900.0,
+        42700.0,
+        19204.5
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10116": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10130",
+      "tip_xyz": [
+        62734.9,
+        31339.9,
+        5154.5
+      ],
+      "od_mm": 325.0,
+      "noz_dir": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "TG-10131",
+      "tip_xyz": [
+        63835.0,
+        31928.5,
+        3083.5
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10117": [
+    {
+      "tag": "N1",
+      "pipe": "IA-10101",
+      "tip_xyz": [
+        67071.5,
+        52000.0,
+        1600.0
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 168.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "IA-10102",
+      "tip_xyz": [
+        67552.8,
+        50775.7,
+        3944.6
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 128.6,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "VT-10102",
+      "tip_xyz": [
+        67128.5,
+        51200.0,
+        4080.0
+      ],
+      "od_mm": 76.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 264.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10118": [
+    {
+      "tag": "N1",
+      "pipe": "CA-10101",
+      "tip_xyz": [
+        67071.5,
+        54500.0,
+        1600.0
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 168.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "CA-10102",
+      "tip_xyz": [
+        66973.2,
+        53120.4,
+        3944.6
+      ],
+      "od_mm": 80.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 128.6,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "VT-10103",
+      "tip_xyz": [
+        67128.5,
+        53700.0,
+        4080.0
+      ],
+      "od_mm": 76.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 264.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "V10119": [
+    {
+      "tag": "N1",
+      "pipe": "SC05-10101-H",
+      "tip_xyz": [
+        67754.0,
+        56700.0,
+        4500.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 430.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N2",
+      "pipe": "SC05-10106-H",
+      "tip_xyz": [
+        66503.2,
+        56700.1,
+        543.5
+      ],
+      "od_mm": 80.0,
+      "noz_dir": [
+        -1.0,
+        0.0002,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N3",
+      "pipe": "SC05-10106a-H",
+      "tip_xyz": [
+        65983.1,
+        57070.5,
+        351.9
+      ],
+      "od_mm": 80.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N4",
+      "pipe": "SC05-10106b-H",
+      "tip_xyz": [
+        66000.0,
+        56459.5,
+        290.5
+      ],
+      "od_mm": 32.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 9.5,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N5",
+      "pipe": "SC10-10110-H",
+      "tip_xyz": [
+        67154.0,
+        56100.0,
+        4500.0
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 430.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N6",
+      "pipe": "VT-10105",
+      "tip_xyz": [
+        67128.5,
+        56700.0,
+        4600.0
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 530.0,
+      "source": "calibrated_existing"
+    },
+    {
+      "tag": "N7",
+      "pipe": "SC05-10107-H",
+      "tip_xyz": [
+        65128.5,
+        56600.0,
+        2392.5
+      ],
+      "od_mm": 108.0,
+      "noz_dir": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 666.5,
+      "source": "added_vertex"
+    }
+  ],
+  "W10101": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10101",
+      "tip_xyz": [
+        18450.0,
+        37850.0,
+        -2772.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 292.3,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10102": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10102",
+      "tip_xyz": [
+        13950.0,
+        37800.0,
+        -2772.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 304.9,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10103": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10103",
+      "tip_xyz": [
+        14051.2,
+        33458.1,
+        -3155.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10104": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10104",
+      "tip_xyz": [
+        18551.2,
+        33018.1,
+        -3155.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10105": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10105",
+      "tip_xyz": [
+        23051.2,
+        33018.1,
+        -3155.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10106": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10106",
+      "tip_xyz": [
+        27551.2,
+        33018.1,
+        -3055.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10107": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10107",
+      "tip_xyz": [
+        32051.2,
+        33018.1,
+        -2955.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10108": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10108",
+      "tip_xyz": [
+        36551.2,
+        33018.1,
+        -2855.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10109": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10109",
+      "tip_xyz": [
+        23051.2,
+        38808.1,
+        -3155.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10110": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10110",
+      "tip_xyz": [
+        27551.2,
+        38808.1,
+        -3055.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10111": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10111",
+      "tip_xyz": [
+        32051.2,
+        38808.1,
+        -2855.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10112": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10112",
+      "tip_xyz": [
+        36551.2,
+        38808.1,
+        -2655.0
+      ],
+      "od_mm": 219.0,
+      "noz_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10113A": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10113a",
+      "tip_xyz": [
+        31850.0,
+        34650.0,
+        3475.0
+      ],
+      "od_mm": 45.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_w10113_swap"
+    }
+  ],
+  "W10113B": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10113b",
+      "tip_xyz": [
+        31850.0,
+        37650.0,
+        3475.0
+      ],
+      "od_mm": 45.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_w10113_swap"
+    }
+  ],
+  "W10114": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10131",
+      "tip_xyz": [
+        62808.4,
+        34819.6,
+        1250.0
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10115": [
+    {
+      "tag": "N1",
+      "pipe": "TG-10126",
+      "tip_xyz": [
+        77173.5,
+        34299.6,
+        13030.0
+      ],
+      "od_mm": 159.0,
+      "noz_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "calibrated_existing"
+    }
+  ],
+  "W10117A": [
+    {
+      "tag": "N1",
+      "pipe": "IA-10104",
+      "tip_xyz": [
+        72395.0,
+        48073.2,
+        9028.5
+      ],
+      "od_mm": 57.0,
+      "noz_dir": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "gap_to_eq_mm": 0.0,
+      "source": "added_loop"
+    }
+  ]
+}

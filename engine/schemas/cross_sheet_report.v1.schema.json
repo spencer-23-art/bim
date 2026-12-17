@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "CrossSheetDiscrepancy": {
+      "properties": {
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "grid_mismatch",
+            "column_missing",
+            "column_shift",
+            "section_mismatch",
+            "level_mismatch"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "delta_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delta Mm"
+        },
+        "sheet_a_ref": {
+          "default": "",
+          "title": "Sheet A Ref",
+          "type": "string"
+        },
+        "sheet_b_ref": {
+          "default": "",
+          "title": "Sheet B Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "severity",
+        "category",
+        "code",
+        "message"
+      ],
+      "title": "CrossSheetDiscrepancy",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "passed": {
+      "title": "Passed",
+      "type": "boolean"
+    },
+    "checked_at": {
+      "title": "Checked At",
+      "type": "string"
+    },
+    "sheet_a_title": {
+      "title": "Sheet A Title",
+      "type": "string"
+    },
+    "sheet_b_title": {
+      "title": "Sheet B Title",
+      "type": "string"
+    },
+    "grid_alignment_summary": {
+      "additionalProperties": true,
+      "title": "Grid Alignment Summary",
+      "type": "object"
+    },
+    "matched_columns": {
+      "default": 0,
+      "title": "Matched Columns",
+      "type": "integer"
+    },
+    "max_column_shift_mm": {
+      "default": 0.0,
+      "title": "Max Column Shift Mm",
+      "type": "number"
+    },
+    "discrepancies": {
+      "items": {
+        "$ref": "#/$defs/CrossSheetDiscrepancy"
+      },
+      "title": "Discrepancies",
+      "type": "array"
+    }
+  },
+  "required": [
+    "passed",
+    "sheet_a_title",
+    "sheet_b_title"
+  ],
+  "title": "CrossSheetReport",
+  "type": "object"
+}

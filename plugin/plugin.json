@@ -1,0 +1,16 @@
+{
+  "name": "chemical-plant-bim",
+  "displayName": "化工与造粒塔全专业 BIM 建模套件",
+  "version": "1.0.0",
+  "description": "面向化工厂与高塔复合肥造粒塔项目的全专业 CAD 识图、CadQuery BRep 精细设备/溜槽建模、150mm 稠密碰撞清零与 Revit 2027/Navisworks 原生交付工作流套件（含 91 套可复用化工设备族）。",
+  "author": {
+    "name": "spencer-23-art",
+    "url": "https://github.com/spencer-23-art/bim"
+  },
+  "repository": "https://github.com/spencer-23-art/bim",
+  "suggestedPrompts": [
+    "按照 chemical-plant-bim 工作流，先做开工环境体检并盘点当前文件夹全部施工图纸和 NWD 模型",
+    "解析当前项目的工艺施工图 DXF（含绿色铁皮斗/溜槽和所有剖面），列出设备台账与 91 族库复用映射表",
+    "对已建好的设备与溜槽执行 150mm 稠密三角面碰撞审计，并将修改安全增量同步到 Revit 2027"
+  ]
+}

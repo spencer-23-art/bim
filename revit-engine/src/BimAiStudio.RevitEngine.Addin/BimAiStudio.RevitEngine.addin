@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>BimAiStudio.RevitEngine</Name>
+    <Assembly>BimAiStudio.RevitEngine.Addin.dll</Assembly>
+    <AddInId>9E74B4B1-4F2C-4895-8B28-B100A1570001</AddInId>
+    <FullClassName>BimAiStudio.RevitEngine.Addin.Core.EngineApplication</FullClassName>
+    <VendorId>BIMAISTUDIO</VendorId>
+    <VendorDescription>BIM AI Studio Native Revit Modeling Engine</VendorDescription>
+  </AddIn>
+</RevitAddIns>

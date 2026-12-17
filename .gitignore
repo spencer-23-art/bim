@@ -1,0 +1,31 @@
+# Client drawings, models & runtime outputs (NEVER commit)
+*.dwg
+*.dxf
+*.nwd
+*.nwc
+*.rvt
+*.ifc
+*.000*.rfa
+output/
+.cache/
+
+# Python / IDE / build artifacts
+.venv*/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# C# build outputs (precompiled binaries live only in revit-engine/prebuilt/)
+revit-engine/**/bin/
+revit-engine/**/obj/
+.vs/
+
+# Local machine path binding & sync state cache
+platform_root.json
+.sync_state*.json
+*.log
+*.tmp

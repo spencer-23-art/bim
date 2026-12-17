@@ -1,0 +1,1341 @@
+{
+  "$defs": {
+    "BeamElement": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "start_mm": {
+          "$ref": "#/$defs/Point2D"
+        },
+        "end_mm": {
+          "$ref": "#/$defs/Point2D"
+        },
+        "section": {
+          "$ref": "#/$defs/SectionSpec"
+        },
+        "reference_level": {
+          "title": "Reference Level",
+          "type": "string"
+        },
+        "z_offset_mm": {
+          "default": 0.0,
+          "title": "Z Offset Mm",
+          "type": "number"
+        },
+        "end_z_offset_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Z Offset Mm"
+        },
+        "span_index": {
+          "default": 1,
+          "title": "Span Index",
+          "type": "integer"
+        },
+        "span_count": {
+          "default": 1,
+          "title": "Span Count",
+          "type": "integer"
+        },
+        "material": {
+          "default": "C30",
+          "title": "Material",
+          "type": "string"
+        },
+        "start_support_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Support Id"
+        },
+        "end_support_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Support Id"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "payload_hash": {
+          "default": "",
+          "title": "Payload Hash",
+          "type": "string"
+        },
+        "revit_mapping": {
+          "$ref": "#/$defs/RevitElementMapping"
+        }
+      },
+      "required": [
+        "business_id",
+        "code",
+        "start_mm",
+        "end_mm",
+        "section",
+        "reference_level",
+        "source"
+      ],
+      "title": "BeamElement",
+      "type": "object"
+    },
+    "BoundingBox2D": {
+      "properties": {
+        "min_x": {
+          "title": "Min X",
+          "type": "number"
+        },
+        "min_y": {
+          "title": "Min Y",
+          "type": "number"
+        },
+        "max_x": {
+          "title": "Max X",
+          "type": "number"
+        },
+        "max_y": {
+          "title": "Max Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "min_x",
+        "min_y",
+        "max_x",
+        "max_y"
+      ],
+      "title": "BoundingBox2D",
+      "type": "object"
+    },
+    "ColumnElement": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "center_mm": {
+          "$ref": "#/$defs/Point2D"
+        },
+        "section": {
+          "$ref": "#/$defs/SectionSpec"
+        },
+        "rotation_deg": {
+          "default": 0.0,
+          "title": "Rotation Deg",
+          "type": "number"
+        },
+        "base_level": {
+          "title": "Base Level",
+          "type": "string"
+        },
+        "top_level": {
+          "title": "Top Level",
+          "type": "string"
+        },
+        "base_offset_mm": {
+          "default": 0.0,
+          "title": "Base Offset Mm",
+          "type": "number"
+        },
+        "top_offset_mm": {
+          "default": 0.0,
+          "title": "Top Offset Mm",
+          "type": "number"
+        },
+        "material": {
+          "default": "C30",
+          "title": "Material",
+          "type": "string"
+        },
+        "grid_intersection": {
+          "default": "",
+          "title": "Grid Intersection",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "payload_hash": {
+          "default": "",
+          "title": "Payload Hash",
+          "type": "string"
+        },
+        "revit_mapping": {
+          "$ref": "#/$defs/RevitElementMapping"
+        }
+      },
+      "required": [
+        "business_id",
+        "code",
+        "center_mm",
+        "section",
+        "base_level",
+        "top_level",
+        "source"
+      ],
+      "title": "ColumnElement",
+      "type": "object"
+    },
+    "FoundationElement": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "center_mm": {
+          "$ref": "#/$defs/Point2D"
+        },
+        "width_mm": {
+          "title": "Width Mm",
+          "type": "number"
+        },
+        "length_mm": {
+          "title": "Length Mm",
+          "type": "number"
+        },
+        "thickness_mm": {
+          "title": "Thickness Mm",
+          "type": "number"
+        },
+        "level_name": {
+          "title": "Level Name",
+          "type": "string"
+        },
+        "elevation_offset_mm": {
+          "default": 0.0,
+          "title": "Elevation Offset Mm",
+          "type": "number"
+        },
+        "rotation_deg": {
+          "default": 0.0,
+          "title": "Rotation Deg",
+          "type": "number"
+        },
+        "material": {
+          "default": "C30",
+          "title": "Material",
+          "type": "string"
+        },
+        "column_code": {
+          "default": "",
+          "title": "Column Code",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "payload_hash": {
+          "default": "",
+          "title": "Payload Hash",
+          "type": "string"
+        },
+        "revit_mapping": {
+          "$ref": "#/$defs/RevitElementMapping"
+        }
+      },
+      "required": [
+        "business_id",
+        "code",
+        "center_mm",
+        "width_mm",
+        "length_mm",
+        "thickness_mm",
+        "level_name",
+        "source"
+      ],
+      "title": "FoundationElement",
+      "type": "object"
+    },
+    "GridElement": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "orientation": {
+          "enum": [
+            "vertical",
+            "horizontal",
+            "angled"
+          ],
+          "title": "Orientation",
+          "type": "string"
+        },
+        "start_mm": {
+          "$ref": "#/$defs/Point2D"
+        },
+        "end_mm": {
+          "$ref": "#/$defs/Point2D"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "payload_hash": {
+          "default": "",
+          "title": "Payload Hash",
+          "type": "string"
+        },
+        "revit_mapping": {
+          "$ref": "#/$defs/RevitElementMapping"
+        }
+      },
+      "required": [
+        "business_id",
+        "name",
+        "orientation",
+        "start_mm",
+        "end_mm",
+        "source"
+      ],
+      "title": "GridElement",
+      "type": "object"
+    },
+    "LevelElement": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "elevation_mm": {
+          "title": "Elevation Mm",
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "payload_hash": {
+          "default": "",
+          "title": "Payload Hash",
+          "type": "string"
+        },
+        "revit_mapping": {
+          "$ref": "#/$defs/RevitElementMapping"
+        }
+      },
+      "required": [
+        "business_id",
+        "name",
+        "elevation_mm",
+        "source"
+      ],
+      "title": "LevelElement",
+      "type": "object"
+    },
+    "ModelingError": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "element_kind": {
+          "title": "Element Kind",
+          "type": "string"
+        },
+        "error_code": {
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "fatal": {
+          "default": false,
+          "title": "Fatal",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "business_id",
+        "element_kind",
+        "error_code",
+        "message"
+      ],
+      "title": "ModelingError",
+      "type": "object"
+    },
+    "Point2D": {
+      "properties": {
+        "x_mm": {
+          "title": "X Mm",
+          "type": "number"
+        },
+        "y_mm": {
+          "title": "Y Mm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x_mm",
+        "y_mm"
+      ],
+      "title": "Point2D",
+      "type": "object"
+    },
+    "Point3D": {
+      "properties": {
+        "x_mm": {
+          "title": "X Mm",
+          "type": "number"
+        },
+        "y_mm": {
+          "title": "Y Mm",
+          "type": "number"
+        },
+        "z_mm": {
+          "default": 0.0,
+          "title": "Z Mm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x_mm",
+        "y_mm"
+      ],
+      "title": "Point3D",
+      "type": "object"
+    },
+    "RailingElement": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "points_3d_mm": {
+          "items": {
+            "$ref": "#/$defs/Point3D"
+          },
+          "title": "Points 3D Mm",
+          "type": "array"
+        },
+        "height_mm": {
+          "default": 1100.0,
+          "title": "Height Mm",
+          "type": "number"
+        },
+        "material": {
+          "default": "RAILING_STEEL",
+          "title": "Material",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "payload_hash": {
+          "default": "",
+          "title": "Payload Hash",
+          "type": "string"
+        },
+        "revit_mapping": {
+          "$ref": "#/$defs/RevitElementMapping"
+        }
+      },
+      "required": [
+        "business_id",
+        "code",
+        "points_3d_mm",
+        "source"
+      ],
+      "title": "RailingElement",
+      "type": "object"
+    },
+    "RecognitionFailure": {
+      "properties": {
+        "failure_id": {
+          "title": "Failure Id",
+          "type": "string"
+        },
+        "stage": {
+          "title": "Stage",
+          "type": "string"
+        },
+        "element_kind": {
+          "title": "Element Kind",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "dxf_handles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dxf Handles",
+          "type": "array"
+        },
+        "raw_text": {
+          "default": "",
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "location_mm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point2D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "failure_id",
+        "stage",
+        "element_kind",
+        "message"
+      ],
+      "title": "RecognitionFailure",
+      "type": "object"
+    },
+    "RevitElementMapping": {
+      "properties": {
+        "revit_element_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revit Element Id"
+        },
+        "revit_unique_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revit Unique Id"
+        },
+        "family_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Name"
+        },
+        "type_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type Name"
+        },
+        "sync_status": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "created",
+            "updated",
+            "skipped",
+            "deleted",
+            "failed"
+          ],
+          "title": "Sync Status",
+          "type": "string"
+        },
+        "last_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Run Id"
+        }
+      },
+      "title": "RevitElementMapping",
+      "type": "object"
+    },
+    "SectionSpec": {
+      "properties": {
+        "shape": {
+          "enum": [
+            "rectangular",
+            "circular",
+            "h_steel",
+            "unknown"
+          ],
+          "title": "Shape",
+          "type": "string"
+        },
+        "width_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width Mm"
+        },
+        "depth_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth Mm"
+        },
+        "diameter_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diameter Mm"
+        },
+        "web_thickness_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Web Thickness Mm"
+        },
+        "flange_thickness_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Flange Thickness Mm"
+        },
+        "raw_text": {
+          "default": "",
+          "title": "Raw Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shape"
+      ],
+      "title": "SectionSpec",
+      "type": "object"
+    },
+    "SheetMetadata": {
+      "properties": {
+        "sheet_id": {
+          "title": "Sheet Id",
+          "type": "string"
+        },
+        "frame_block": {
+          "title": "Frame Block",
+          "type": "string"
+        },
+        "drawing_no": {
+          "default": "",
+          "title": "Drawing No",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "candidate_titles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Candidate Titles",
+          "type": "array"
+        },
+        "scale": {
+          "default": "",
+          "title": "Scale",
+          "type": "string"
+        },
+        "sheet_type": {
+          "default": "unknown",
+          "enum": [
+            "beam_plan",
+            "foundation_beam_plan",
+            "column_plan",
+            "foundation_plan",
+            "steel_frame_plan",
+            "general_notes",
+            "detail",
+            "unknown"
+          ],
+          "title": "Sheet Type",
+          "type": "string"
+        },
+        "bbox": {
+          "$ref": "#/$defs/BoundingBox2D"
+        },
+        "entity_count": {
+          "default": 0,
+          "title": "Entity Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sheet_id",
+        "frame_block",
+        "bbox"
+      ],
+      "title": "SheetMetadata",
+      "type": "object"
+    },
+    "SlabElement": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "boundary_mm": {
+          "items": {
+            "$ref": "#/$defs/Point2D"
+          },
+          "title": "Boundary Mm",
+          "type": "array"
+        },
+        "opening_loops_mm": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/Point2D"
+            },
+            "type": "array"
+          },
+          "title": "Opening Loops Mm",
+          "type": "array"
+        },
+        "thickness_mm": {
+          "title": "Thickness Mm",
+          "type": "number"
+        },
+        "reference_level": {
+          "title": "Reference Level",
+          "type": "string"
+        },
+        "z_offset_mm": {
+          "default": 0.0,
+          "title": "Z Offset Mm",
+          "type": "number"
+        },
+        "slope_start_mm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point2D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "slope_end_mm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point2D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "slope_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slope Ratio"
+        },
+        "conical_slope_drop_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Conical Slope Drop Mm"
+        },
+        "material": {
+          "default": "C30",
+          "title": "Material",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "payload_hash": {
+          "default": "",
+          "title": "Payload Hash",
+          "type": "string"
+        },
+        "revit_mapping": {
+          "$ref": "#/$defs/RevitElementMapping"
+        }
+      },
+      "required": [
+        "business_id",
+        "code",
+        "boundary_mm",
+        "thickness_mm",
+        "reference_level",
+        "source"
+      ],
+      "title": "SlabElement",
+      "type": "object"
+    },
+    "SourceRef": {
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "sheet_id": {
+          "default": "",
+          "title": "Sheet Id",
+          "type": "string"
+        },
+        "sheet_title": {
+          "default": "",
+          "title": "Sheet Title",
+          "type": "string"
+        },
+        "dxf_handles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dxf Handles",
+          "type": "array"
+        },
+        "layer": {
+          "default": "",
+          "title": "Layer",
+          "type": "string"
+        },
+        "raw_text": {
+          "default": "",
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "method": {
+          "default": "deterministic",
+          "title": "Method",
+          "type": "string"
+        },
+        "confidence": {
+          "default": 1.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "confirmation_status": {
+          "default": "confirmed",
+          "enum": [
+            "confirmed",
+            "unconfirmed",
+            "rejected"
+          ],
+          "title": "Confirmation Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "StairFlightElement": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "start_mm": {
+          "$ref": "#/$defs/Point2D"
+        },
+        "end_mm": {
+          "$ref": "#/$defs/Point2D"
+        },
+        "width_mm": {
+          "default": 1100.0,
+          "title": "Width Mm",
+          "type": "number"
+        },
+        "base_level": {
+          "title": "Base Level",
+          "type": "string"
+        },
+        "base_offset_mm": {
+          "default": 0.0,
+          "title": "Base Offset Mm",
+          "type": "number"
+        },
+        "rise_mm": {
+          "title": "Rise Mm",
+          "type": "number"
+        },
+        "step_count": {
+          "default": 10,
+          "title": "Step Count",
+          "type": "integer"
+        },
+        "waist_thickness_mm": {
+          "default": 150.0,
+          "title": "Waist Thickness Mm",
+          "type": "number"
+        },
+        "material": {
+          "default": "STAIR_C30",
+          "title": "Material",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "payload_hash": {
+          "default": "",
+          "title": "Payload Hash",
+          "type": "string"
+        },
+        "revit_mapping": {
+          "$ref": "#/$defs/RevitElementMapping"
+        }
+      },
+      "required": [
+        "business_id",
+        "code",
+        "start_mm",
+        "end_mm",
+        "base_level",
+        "rise_mm",
+        "source"
+      ],
+      "title": "StairFlightElement",
+      "type": "object"
+    },
+    "UnconfirmedItem": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "element_kind": {
+          "enum": [
+            "level",
+            "grid",
+            "column",
+            "beam",
+            "wall",
+            "slab",
+            "foundation"
+          ],
+          "title": "Element Kind",
+          "type": "string"
+        },
+        "code": {
+          "default": "",
+          "title": "Code",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "missing_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "geometry_hint": {
+          "additionalProperties": true,
+          "title": "Geometry Hint",
+          "type": "object"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        }
+      },
+      "required": [
+        "business_id",
+        "element_kind",
+        "reason",
+        "source"
+      ],
+      "title": "UnconfirmedItem",
+      "type": "object"
+    },
+    "WallElement": {
+      "properties": {
+        "business_id": {
+          "title": "Business Id",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "start_mm": {
+          "$ref": "#/$defs/Point2D"
+        },
+        "end_mm": {
+          "$ref": "#/$defs/Point2D"
+        },
+        "arc_mid_mm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point2D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "thickness_mm": {
+          "title": "Thickness Mm",
+          "type": "number"
+        },
+        "base_level": {
+          "title": "Base Level",
+          "type": "string"
+        },
+        "top_level": {
+          "title": "Top Level",
+          "type": "string"
+        },
+        "base_offset_mm": {
+          "default": 0.0,
+          "title": "Base Offset Mm",
+          "type": "number"
+        },
+        "top_offset_mm": {
+          "default": 0.0,
+          "title": "Top Offset Mm",
+          "type": "number"
+        },
+        "end_top_offset_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Top Offset Mm"
+        },
+        "openings": {
+          "items": {
+            "$ref": "#/$defs/WallOpening"
+          },
+          "title": "Openings",
+          "type": "array"
+        },
+        "structural": {
+          "default": true,
+          "title": "Structural",
+          "type": "boolean"
+        },
+        "material": {
+          "default": "C30",
+          "title": "Material",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "payload_hash": {
+          "default": "",
+          "title": "Payload Hash",
+          "type": "string"
+        },
+        "revit_mapping": {
+          "$ref": "#/$defs/RevitElementMapping"
+        }
+      },
+      "required": [
+        "business_id",
+        "code",
+        "start_mm",
+        "end_mm",
+        "thickness_mm",
+        "base_level",
+        "top_level",
+        "source"
+      ],
+      "title": "WallElement",
+      "type": "object"
+    },
+    "WallOpening": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "offset_from_start_mm": {
+          "title": "Offset From Start Mm",
+          "type": "number"
+        },
+        "width_mm": {
+          "title": "Width Mm",
+          "type": "number"
+        },
+        "sill_height_mm": {
+          "default": 0.0,
+          "title": "Sill Height Mm",
+          "type": "number"
+        },
+        "height_mm": {
+          "title": "Height Mm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "code",
+        "offset_from_start_mm",
+        "width_mm",
+        "height_mm"
+      ],
+      "title": "WallOpening",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "project_id": {
+      "title": "Project Id",
+      "type": "string"
+    },
+    "model_version": {
+      "default": "v1",
+      "title": "Model Version",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "source_dwg": {
+      "default": "",
+      "title": "Source Dwg",
+      "type": "string"
+    },
+    "source_dxf": {
+      "default": "",
+      "title": "Source Dxf",
+      "type": "string"
+    },
+    "selected_sheet": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SheetMetadata"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "cad_origin_offset_mm": {
+      "$ref": "#/$defs/Point2D"
+    },
+    "levels": {
+      "items": {
+        "$ref": "#/$defs/LevelElement"
+      },
+      "title": "Levels",
+      "type": "array"
+    },
+    "grids": {
+      "items": {
+        "$ref": "#/$defs/GridElement"
+      },
+      "title": "Grids",
+      "type": "array"
+    },
+    "columns": {
+      "items": {
+        "$ref": "#/$defs/ColumnElement"
+      },
+      "title": "Columns",
+      "type": "array"
+    },
+    "beams": {
+      "items": {
+        "$ref": "#/$defs/BeamElement"
+      },
+      "title": "Beams",
+      "type": "array"
+    },
+    "walls": {
+      "items": {
+        "$ref": "#/$defs/WallElement"
+      },
+      "title": "Walls",
+      "type": "array"
+    },
+    "slabs": {
+      "items": {
+        "$ref": "#/$defs/SlabElement"
+      },
+      "title": "Slabs",
+      "type": "array"
+    },
+    "foundations": {
+      "items": {
+        "$ref": "#/$defs/FoundationElement"
+      },
+      "title": "Foundations",
+      "type": "array"
+    },
+    "stairs": {
+      "items": {
+        "$ref": "#/$defs/StairFlightElement"
+      },
+      "title": "Stairs",
+      "type": "array"
+    },
+    "railings": {
+      "items": {
+        "$ref": "#/$defs/RailingElement"
+      },
+      "title": "Railings",
+      "type": "array"
+    },
+    "unconfirmed_items": {
+      "items": {
+        "$ref": "#/$defs/UnconfirmedItem"
+      },
+      "title": "Unconfirmed Items",
+      "type": "array"
+    },
+    "recognition_failures": {
+      "items": {
+        "$ref": "#/$defs/RecognitionFailure"
+      },
+      "title": "Recognition Failures",
+      "type": "array"
+    },
+    "modeling_errors": {
+      "items": {
+        "$ref": "#/$defs/ModelingError"
+      },
+      "title": "Modeling Errors",
+      "type": "array"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    }
+  },
+  "required": [
+    "project_id"
+  ],
+  "title": "StructuralProjectModel",
+  "type": "object"
+}

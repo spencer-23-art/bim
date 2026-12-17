@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "standard": "GB/T 50105 / 22G101-1 / GB 50017",
+  "layer_conventions": {
+    "axis_layers": ["AXIS", "建-轴", "DOTE", "钢框架轴线", "P_AXIS", "AXIS_LINE"],
+    "axis_bubble_blocks": ["_AXISO", "ts_axno", "AXIS_BUBBLE", "AXIS_NO"],
+    "column_layers": ["COLUMN", "COLU", "柱", "柱子", "柱_主零件_实线", "柱_混凝土_实线", "短柱"],
+    "beam_layers": ["BEAM", "梁", "梁_主零件_实线", "次梁_主零件_实线", "钢梁", "S_BEAMDASH"],
+    "pedestal_ignored_layers": ["短柱", "基础", "独基"],
+    "frame_block_prefixes": ["yct-", "A0", "A1", "A2", "A3", "TK"]
+  },
+  "beam_prefixes": {
+    "KL": {"category": "frame_beam", "material": "RC"},
+    "WKL": {"category": "roof_frame_beam", "material": "RC"},
+    "KZL": {"category": "frame_transfer_beam", "material": "RC"},
+    "L": {"category": "secondary_beam", "material": "RC"},
+    "LL": {"category": "coupling_beam", "material": "RC"},
+    "AL": {"category": "concealed_beam", "material": "RC"},
+    "QL": {"category": "ring_beam", "material": "RC"},
+    "JZL": {"category": "raft_beam", "material": "RC"},
+    "JKL": {"category": "foundation_frame_beam", "material": "RC"},
+    "JLL": {"category": "foundation_tie_beam", "material": "RC"},
+    "DL": {"category": "ground_beam", "material": "RC"},
+    "JL": {"category": "foundation_beam", "material": "RC"},
+    "XL": {"category": "cantilever_beam", "material": "RC"},
+    "GL": {"category": "steel_girder", "material": "STEEL"},
+    "CL": {"category": "crane_beam", "material": "STEEL"}
+  },
+  "column_prefixes": {
+    "KZ": {"category": "frame_column", "material": "RC"},
+    "ZHZ": {"category": "transfer_column", "material": "RC"},
+    "XZ": {"category": "core_column", "material": "RC"},
+    "LZ": {"category": "beam_supported_column", "material": "RC"},
+    "QZ": {"category": "wall_column", "material": "RC"},
+    "GZ": {"category": "structural_column_or_steel", "material": "RC"},
+    "MTZ": {"category": "stub_column", "material": "RC"},
+    "YBZ": {"category": "restrained_edge_column", "material": "RC"},
+    "GBZ": {"category": "structural_edge_column", "material": "RC"},
+    "Z": {"category": "column", "material": "RC"},
+    "GJZ": {"category": "steel_column", "material": "STEEL"}
+  },
+  "excluded_axis_letters": ["I", "O", "Z"],
+  "tolerances": {
+    "min_column_side_mm": 120.0,
+    "max_column_side_mm": 3500.0,
+    "min_beam_width_mm": 100.0,
+    "max_beam_width_mm": 2000.0,
+    "min_beam_depth_mm": 150.0,
+    "max_beam_depth_mm": 4000.0,
+    "min_line_length_mm": 50.0,
+    "max_axis_snap_dist_mm": 600.0
+  }
+}

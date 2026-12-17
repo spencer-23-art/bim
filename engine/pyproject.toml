@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bim-ai-studio"
+version = "0.1.0"
+description = "AI-assisted CAD structural drawing recognition and native Revit BIM modeling system for Chinese industrial buildings."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "ezdxf>=1.4.0",
+    "shapely>=2.1.0",
+    "networkx>=3.4.0",
+    "numpy>=2.0.0",
+    "pydantic>=2.10.0",
+    "jsonschema>=4.20.0",
+    "httpx>=0.27.0",
+    "mcp>=1.20.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "matplotlib>=3.9.0",
+    "ifcopenshell>=0.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+bim-ai = "bim_ai_studio.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "skills"]
+pythonpath = ["src"]
+addopts = "-ra"

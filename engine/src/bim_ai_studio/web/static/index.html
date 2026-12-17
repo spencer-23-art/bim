@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIM AI Studio · 云天化全厂总装工作台</title>
+  <style>
+    :root {
+      --bg: #0f141c;
+      --panel: #161d29;
+      --border: #273244;
+      --text: #e6edf3;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { height: 52px; padding: 0 16px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); background: #1e2736; color: var(--muted); }
+    .badge.ok { border-color: rgba(34,197,94,0.4); color: #4ade80; background: rgba(34,197,94,0.1); }
+    .badge.warn { border-color: rgba(245,158,11,0.4); color: #fbbf24; background: rgba(245,158,11,0.1); }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    select, button { background: #1e2736; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+    button.primary { background: #2563eb; border-color: #3b82f6; }
+    button.walk-active { background: #16a34a; border-color: #22c55e; color: #fff; }
+    main { flex: 1; display: grid; grid-template-columns: 280px 1fr 350px; overflow: hidden; }
+    aside { background: var(--panel); border-right: 1px solid var(--border); padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    aside.right { border-right: none; border-left: 1px solid var(--border); }
+    h3 { font-size: 12px; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 8px; }
+    .card { background: #111722; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .kpi { background: #182130; border-radius: 6px; padding: 6px 8px; }
+    .kpi .v { font-size: 16px; font-weight: 700; color: #f8fafc; }
+    .kpi .k { font-size: 11px; color: var(--muted); }
+    .layer-item { display: flex; align-items: center; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+    .preset-grid button { font-size: 11px; padding: 5px 6px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preset-grid button:hover { border-color: var(--accent); background: rgba(59,130,246,0.16); }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .slider-row input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    #viewport { position: relative; background: radial-gradient(circle at center, #182232 0%, #0b0f16 100%); overflow: hidden; }
+    #canvas-host { width: 100%; height: 100%; }
+    .hud-top { position: absolute; left: 12px; top: 12px; background: rgba(15,20,28,0.88); border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; font-size: 12px; color: #e2e8f0; pointer-events: none; display: flex; gap: 10px; align-items: center; }
+    .hud-bottom { position: absolute; left: 12px; bottom: 12px; background: rgba(15,20,28,0.85); border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; font-size: 12px; color: var(--muted); pointer-events: none; }
+    .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+    .tabs button { flex: 1; padding: 5px; font-size: 12px; }
+    .tabs button.active { background: #2563eb; border-color: #3b82f6; }
+    .list-item { padding: 7px 8px; border-bottom: 1px solid var(--border); font-size: 12px; cursor: pointer; }
+    .list-item:hover { background: rgba(59,130,246,0.08); }
+    pre { font-family: Consolas, monospace; font-size: 11px; white-space: pre-wrap; word-break: break-all; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div id="app" style="display:flex;flex-direction:column;height:100vh;">
+    <header>
+      <div class="brand">
+        <span>BIM AI Studio · 全厂总装工作台</span>
+        <span class="badge ok" v-if="revitHealth.status === 'ok'">Revit {{ revitHealth.revit_version }} 在线</span>
+        <span class="badge warn" v-else>Revit 离线</span>
+        <span class="badge" v-if="currentProject">一致校核: {{ currentProject.consistency_passed ? '通过 (0.0mm)' : '待检' }}</span>
+      </div>
+      <div class="controls">
+        <button :class="{primary: navMode === 'orbit'}" @click="setNavMode('orbit')">轨道视角</button>
+        <button :class="{'walk-active': navMode === 'walk'}" @click="setNavMode('walk')">漫游模式 (F)</button>
+        <select v-model="selectedKey" @change="loadProject(selectedKey)">
+          <option v-for="p in projects" :key="p.key" :value="p.key">{{ p.title }} ({{ p.key }})</option>
+        </select>
+        <button class="primary" @click="focusRevit3D" :disabled="revitHealth.status !== 'ok'">Revit 聚焦 BIM_AI_3D</button>
+        <button @click="exportIfc" :disabled="revitHealth.status !== 'ok'">导出 IFC4</button>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <div class="card" v-if="currentProject">
+          <h3>总装确认构件统计</h3>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="v">{{ counts.columns || 0 }}</div><div class="k">结构柱</div></div>
+            <div class="kpi"><div class="v">{{ counts.beams || 0 }}</div><div class="k">刚架/地坑梁</div></div>
+            <div class="kpi"><div class="v">{{ counts.walls || 0 }}</div><div class="k">高塔/挡墙</div></div>
+            <div class="kpi" v-if="(counts.foundations || 0) > 0"><div class="v">{{ counts.foundations }}</div><div class="k">独基/设备基础</div></div>
+            <div class="kpi"><div class="v">{{ counts.slabs || 0 }}</div><div class="k">塔层板/楼板</div></div>
+            <div class="kpi"><div class="v">{{ counts.stairs || 0 }}</div><div class="k">踏步梯段</div></div>
+            <div class="kpi"><div class="v">{{ counts.railings || 0 }}</div><div class="k">安全栏杆</div></div>
+            <div class="kpi"><div class="v">{{ counts.equipments || (model?.equipments?.length || 0) }}</div><div class="k">工艺设备</div></div>
+            <div class="kpi" v-if="(counts.grids || 0) > 0"><div class="v">{{ counts.grids }}</div><div class="k">轴网线</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>三维图层显示</h3>
+          <label class="layer-item" v-for="(val, key) in layers" :key="key">
+            <span>{{ layerLabels[key] }}</span>
+            <input type="checkbox" v-model="layers[key]" @change="renderScene(false)" />
+          </label>
+          <label class="layer-item">
+            <span style="color:#93c5fd;">隐藏厂房外墙/顶板</span>
+            <input type="checkbox" v-model="viewModes.hideCladding" @change="renderScene(false)" />
+          </label>
+          <label class="layer-item">
+            <span style="color:#38bdf8;">隐藏±0.000地面与地坑顶板</span>
+            <input type="checkbox" v-model="viewModes.hideGroundAndPitRoof" @change="renderScene(false)" />
+          </label>
+          <label class="layer-item">
+            <span style="color:#fbbf24;">塔筒透明剖视</span>
+            <input type="checkbox" v-model="viewModes.translucentTower" @change="renderScene(false)" />
+          </label>
+          <label class="layer-item">
+            <span style="color:#f59e0b;">仅看塔内设备与楼梯</span>
+            <input type="checkbox" v-model="viewModes.internalsOnly" @change="renderScene(false)" />
+          </label>
+          <label class="layer-item">
+            <span style="color:#4ade80;">仅看投料地坑 (地下)</span>
+            <input type="checkbox" v-model="viewModes.pitOnly" @change="renderScene(false)" />
+          </label>
+          <label class="layer-item" v-if="crossConflictCodes.size > 0">
+            <span style="color:#fbbf24;">高亮跨图截面冲突 ({{ crossConflictCodes.size }})</span>
+            <input type="checkbox" v-model="highlightConflicts" @change="renderScene(false)" />
+          </label>
+        </div>
+        <div class="card">
+          <h3>三维着色模式与图例</h3>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <button style="flex:1;" :class="{primary: colorMode === 'material'}" @click="setColorMode('material')">材质真实色</button>
+            <button style="flex:1;" :class="{primary: colorMode === 'category'}" @click="setColorMode('category')">构件类型色</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:11px;color:var(--muted);">
+            <div v-for="item in legendItems" :key="item.label" style="display:flex;align-items:center;gap:5px;">
+              <span :style="{width:'10px',height:'10px',borderRadius:'2px',display:'inline-block',flexShrink:0,background:item.color,border:'1px solid rgba(255,255,255,0.2)'}"></span>
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ item.label }}</span>
+            </div>
+          </div>
+          <div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--border);font-size:10px;color:var(--muted);">
+            <div style="margin-bottom:4px;">GB 7231 管道与机电预置色:</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px 6px;">
+              <div v-for="m in mepLegendItems" :key="m.label" style="display:flex;align-items:center;gap:4px;">
+                <span :style="{width:'8px',height:'8px',borderRadius:'50%',display:'inline-block',flexShrink:0,background:m.color}"></span>
+                <span>{{ m.label }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>漫游与内部剖切</h3>
+          <div style="display:flex;gap:6px;">
+            <button style="flex:1;" :class="{primary: navMode === 'orbit'}" @click="setNavMode('orbit')">轨道模式</button>
+            <button style="flex:1;" :class="{'walk-active': navMode === 'walk'}" @click="setNavMode('walk')">进入漫游 (WASD)</button>
+          </div>
+          <div class="slider-row">
+            <div style="display:flex;justify-content:space-between;">
+              <span>行走速度</span>
+              <span style="color:var(--text);">{{ walkSpeedMps.toFixed(1) }} m/s</span>
+            </div>
+            <input type="range" min="1" max="20" step="0.5" v-model.number="walkSpeedMps" />
+          </div>
+          <button v-if="navMode === 'walk'" style="width:100%;margin-top:6px;" @click="togglePointerLock">
+            {{ pointerLocked ? '已锁定鼠标 (Esc 退出)' : '锁定鼠标视角 (像游戏一样转向)' }}
+          </button>
+          <div style="margin-top:10px;font-size:11px;color:var(--muted);">快速瞬移视点</div>
+          <div class="preset-grid">
+            <button v-for="p in presets" :key="p.name" @click="teleportTo(p)">{{ p.name }}</button>
+          </div>
+          <label class="layer-item" style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;">
+            <span style="color:#f472b6;">开启水平剖切 (看内部/地下)</span>
+            <input type="checkbox" v-model="clipEnabled" @change="applyClipping" />
+          </label>
+          <div class="slider-row" v-if="clipEnabled">
+            <div style="display:flex;justify-content:space-between;">
+              <span>剖切标高 Z</span>
+              <span style="color:#f472b6;font-weight:700;">{{ clipZM.toFixed(1) }} m</span>
+            </div>
+            <input type="range" min="-6.5" max="128.0" step="0.2" v-model.number="clipZM" @input="applyClipping" />
+            <div class="preset-grid">
+              <button @click="setQuickClip(-0.5)">-0.5m (剖开地坑)</button>
+              <button @click="setQuickClip(2.5)">+2.5m (看车间地面)</button>
+              <button @click="setQuickClip(10.0)">+10.0m (看接料盘)</button>
+              <button @click="clipEnabled=false;applyClipping()">关闭剖切</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" v-if="summary && summary.live_summary">
+          <h3>唯一总装交付产物</h3>
+          <div style="font-size:12px;line-height:1.7;color:var(--muted);">
+            <div v-for="f in (currentProject?.rvt_files || [])">RVT: {{ f }}</div>
+            <div v-for="f in (currentProject?.ifc_files || [])">IFC4: {{ f }}</div>
+            <div>锚点基准: Plant Grid 1 x A, ±0.000</div>
+            <div v-if="summary.live_summary.coordination_model" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);color:#38bdf8;">
+              <div>NWD 管道合模: {{ summary.live_summary.coordination_model.file_name }}</div>
+              <div style="font-size:11px;color:var(--muted);">
+                {{ summary.live_summary.coordination_model.preserve_colors ? '原色保留' : 'GB 7231覆写' }} ·
+                <span v-if="nwdMeta && nwdMeta.available">
+                  工作台已加载 {{ nwdMeta.total_fragments }} 管道/设备构件 ({{ Math.round((nwdMeta.total_triangles || 0) / 1000) }}k 三角面，已隐 {{ nwdMeta.excluded_arch_fragments }} 项 Arch 壳体)
+                </span>
+                <span v-else-if="(summary.live_summary.coordination_model.total_categories || 0) > 0">
+                  {{ summary.live_summary.coordination_model.total_categories }} 类别 · 已隐 {{ (summary.live_summary.coordination_model.hidden_categories || []).length }} 项 Arch 壳体
+                </span>
+                <span v-else>0.0mm 原点对齐 (X -1.3~82.9m / Z -5.8~129.4m)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section id="viewport">
+        <div id="canvas-host" ref="canvasHost"></div>
+        <div class="hud-top">
+          <span :style="{color: navMode === 'walk' ? '#4ade80' : '#60a5fa', fontWeight: 700}">
+            {{ navMode === 'walk' ? '漫游模式' : '轨道视角' }}
+          </span>
+          <span>X: {{ hudCoord.x }}m · Y: {{ hudCoord.y }}m · 标高 Z: {{ hudCoord.z }}m</span>
+          <span v-if="navMode === 'walk'" style="color:var(--muted);">速度 {{ walkSpeedMps.toFixed(1) }} m/s</span>
+        </div>
+        <div class="hud-bottom" v-if="navMode === 'walk'">
+          W/S/A/D 前后左右 · Q/E(空格) 下降/上升 · 鼠标拖拽或锁定转向 · Shift 3倍加速 · Alt 慢速 · 滚轮调速 · F 切回轨道
+        </div>
+        <div class="hud-bottom" v-else>
+          左键点击构件查属性/溯源 · 左键拖拽旋转 · 滚轮缩放 · 右键平移 · 按 F 进入第一人称漫游
+        </div>
+      </section>
+
+      <aside class="right">
+        <div class="tabs">
+          <button :class="{active: tab==='props'}" @click="tab='props'">构件属性</button>
+          <button :class="{active: tab==='unc'}" @click="tab='unc'">未确认({{ unconfirmedList.length }})</button>
+          <button :class="{active: tab==='cross'}" @click="tab='cross'">跨图({{ crossList.length }})</button>
+          <button :class="{active: tab==='ifc'}" @click="tab='ifc'">IFC4</button>
+        </div>
+        <div class="card" v-if="tab==='props'">
+          <div v-if="selectedItem">
+            <h3>{{ selectedItem.kind }} · {{ selectedItem.code }}</h3>
+            <pre>{{ JSON.stringify(selectedItem.raw, null, 2) }}</pre>
+          </div>
+          <div v-else style="font-size:12px;color:var(--muted);">点击三维视图中任意柱、斜刚架、弧形塔壁、楼梯筒或基础查看业务 ID。</div>
+        </div>
+        <div class="card" v-if="tab==='unc'" style="padding:0;">
+          <div class="list-item" v-for="u in unconfirmedList" :key="u.business_id" @click="selectedItem={kind:u.element_kind,code:u.code,raw:u};tab='props'">
+            <strong>[{{ u.element_kind }}] {{ u.code }}</strong>
+            <div style="color:var(--warn);">{{ (u.missing_fields || []).join(', ') }}</div>
+          </div>
+          <div v-if="unconfirmedList.length===0" style="padding:10px;font-size:12px;color:var(--muted);">无未确认拦截项。</div>
+        </div>
+        <div class="card" v-if="tab==='cross'" style="padding:0;">
+          <div class="list-item" v-for="(d, idx) in crossList" :key="idx">
+            <strong style="color:#fbbf24;">{{ d.code }}</strong> · {{ d.category }}
+            <div style="color:var(--muted);">{{ d.message }}</div>
+          </div>
+          <div v-if="crossList.length===0" style="padding:10px;font-size:12px;color:var(--muted);">无跨图预警。</div>
+        </div>
+        <div class="card" v-if="tab==='ifc'">
+          <pre v-if="summary && summary.ifc_report">{{ JSON.stringify(summary.ifc_report, null, 2) }}</pre>
+          <div v-else style="font-size:12px;color:var(--muted);">暂无 IFC4 核验报告。</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module">
+    let VueMod = null, THREE = null, OrbitControls = null, RoomEnvironmentClass = null, GLTFLoaderClass = null;
+    try {
+      VueMod = await import('https://unpkg.com/vue@3.5.13/dist/vue.esm-browser.prod.js');
+      THREE = await import('https://esm.sh/three@0.170.0');
+      const oc = await import('https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js');
+      OrbitControls = oc.OrbitControls;
+      try {
+        const re = await import('https://esm.sh/three@0.170.0/examples/jsm/environments/RoomEnvironment.js');
+        RoomEnvironmentClass = re.RoomEnvironment;
+      } catch (eEnv) { console.warn('RoomEnvironment skipped:', eEnv); }
+      try {
+        const gl = await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
+        GLTFLoaderClass = gl.GLTFLoader;
+      } catch (eGl) { console.warn('GLTFLoader skipped:', eGl); }
+    } catch (e) { console.warn('CDN offline:', e); }
+
+    async function api(url, opt) {
+      const r = await fetch(url, opt);
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    function arcCircle3Pt(p1, pm, p2) {
+      const [x1, y1] = p1, [x2, y2] = p2, [x3, y3] = pm;
+      const d = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2));
+      if (Math.abs(d) < 1e-6) return null;
+      const ux = ((x1*x1 + y1*y1)*(y2 - y3) + (x2*x2 + y2*y2)*(y3 - y1) + (x3*x3 + y3*y3)*(y1 - y2)) / d;
+      const uy = ((x1*x1 + y1*y1)*(x3 - x2) + (x2*x2 + y2*y2)*(x1 - x3) + (x3*x3 + y3*y3)*(x2 - x1)) / d;
+      const r = Math.hypot(x1 - ux, y1 - uy);
+      const a1 = Math.atan2(y1 - uy, x1 - ux);
+      const a2 = Math.atan2(y2 - uy, x2 - ux);
+      const am = Math.atan2(y3 - uy, x3 - ux);
+      const mod2pi = (v) => ((v % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
+      const daEnd = mod2pi(a2 - a1), daMid = mod2pi(am - a1);
+      const sweep = daMid <= daEnd ? daEnd : daEnd - 2*Math.PI;
+      return { ux, uy, r, a1, sweep };
+    }
+
+    if (!VueMod) {
+      document.getElementById('app').innerHTML = '<div style="padding:20px"><h2>BIM AI Studio (离线模式)</h2></div>';
+    } else {
+      const { createApp, ref, computed, onMounted } = VueMod;
+      createApp({
+        setup() {
+          const projects = ref([]);
+          const selectedKey = ref('');
+          const model = ref(null);
+          const summary = ref(null);
+          const revitHealth = ref({ status: 'offline' });
+          const tab = ref('props');
+          const selectedItem = ref(null);
+          const highlightConflicts = ref(true);
+          const colorMode = ref('material');
+          const canvasHost = ref(null);
+          const layers = ref({ grids: false, columns: true, beams: true, walls: true, slabs: true, stairs: true, railings: true, foundations: false, equipments: true, nwdPiping: true, nwdEquip: false });
+          const viewModes = ref({ hideCladding: false, hideGroundAndPitRoof: false, translucentTower: false, internalsOnly: false, pitOnly: false });
+          const nwdMeta = ref(null);
+          const layerLabels = { grids: '轴网', columns: '钢柱/地坑柱/塔柱', beams: '斜刚架/檩条/支撑/塔梁', walls: '围护墙/塔筒/核心筒', slabs: '屋面板/接料盘/楼板', stairs: '踏步梯段', railings: '安全栏杆', foundations: '独基/设备基础', equipments: '工艺设备 (1016)', nwdPiping: '工艺管道 (NWD原色)', nwdEquip: 'NWD粗模 (对比)' };
+          const legendItems = computed(() => colorMode.value === 'material' ? [
+            { label: '造粒塔雪白涂装', color: '#f8fafc' },
+            { label: '塔顶双红装饰带', color: '#9e161c' },
+            { label: '云天化蓝/金 Logo', color: '#10266c' },
+            { label: 'C40 高强混凝土', color: '#b6bcc2' },
+            { label: 'C35 结构混凝土', color: '#bec2c6' },
+            { label: 'C30/C20 混凝土', color: '#c8ccd0' },
+            { label: 'STAIR 楼梯踏步', color: '#d2c4a8' },
+            { label: '砌体砖墙 (MASONRY)', color: '#bc7e62' },
+            { label: 'Q355B 主钢结构', color: '#3b82f6' },
+            { label: 'Q235B 檩条/次钢', color: '#38bdf8' },
+            { label: '支撑/钢格栅', color: '#64748b' },
+            { label: '铝镁锰外墙瓦', color: '#e0e5eb' },
+            { label: '彩钢蓝屋面板', color: '#2a6098' },
+            { label: '安全防护栏杆', color: '#eab308' },
+            { label: '不锈钢设备 (304)', color: '#b8c9d4' },
+            { label: '碳钢罐体 (CS)', color: '#3b82a6' },
+            { label: '输送/刮板机', color: '#0d9488' },
+            { label: '破碎/筛分/包装', color: '#d97706' },
+            { label: '动力电机 (Motor)', color: '#1d4ed8' },
+          ] : [
+            { label: '结构柱 (Column)', color: '#38bdf8' },
+            { label: '钢梁/支撑 (Steel)', color: '#3b82f6' },
+            { label: '混凝土梁 (RC Beam)', color: '#22c55e' },
+            { label: '剪力墙/挡墙 (Wall)', color: '#94a3b8' },
+            { label: '彩钢外墙 (Clad)', color: '#e0e5eb' },
+            { label: '楼板/底板 (Slab)', color: '#64748b' },
+            { label: '独基/设备基础', color: '#a855f7' },
+            { label: '踏步/栏杆 (Stair)', color: '#f59e0b' },
+            { label: '工艺设备 (Equip)', color: '#14b8a6' },
+          ]);
+          const mepLegendItems = [
+            { label: '消防红', color: '#dc2626' },
+            { label: '给水绿', color: '#22c55e' },
+            { label: '蒸汽艳红', color: '#ef4444' },
+            { label: '工艺气黄', color: '#eab308' },
+            { label: '酸碱紫', color: '#a855f7' },
+            { label: '压缩空气蓝', color: '#0ea5e9' },
+            { label: '机电青', color: '#14b8a6' },
+            { label: '桥架琥珀', color: '#f59e0b' },
+          ];
+          function setColorMode(mode) { colorMode.value = mode; renderScene(false); }
+          const navMode = ref('orbit');
+          const walkSpeedMps = ref(4.5);
+          const pointerLocked = ref(false);
+          const hudCoord = ref({ x: '145.0', y: '-105.0', z: '95.00' });
+          const clipEnabled = ref(false);
+          const clipZM = ref(-0.5);
+          const presets = [
+            { name: '全厂总貌', mode: 'orbit', pos: [145000, -105000, 118000], target: [50000, 35000, 44000] },
+            { name: '造粒塔东立面·云天化Logo', mode: 'orbit', pos: [108000, 32000, 102000], target: [49695, 45500, 96000] },
+            { name: '造粒塔西北立面·双红带', mode: 'orbit', pos: [12000, 72000, 114000], target: [49695, 46500, 114000] },
+            { name: '样板·冷却滚筒 M10116', mode: 'orbit', pos: [65000, 12000, 6500], target: [74100, 21500, 2800] },
+            { name: '样板·除尘器 D10101', mode: 'orbit', pos: [33000, 22000, 7500], target: [40470, 32180, 4200] },
+            { name: '样板·一混槽 R10102', mode: 'orbit', pos: [44500, 36500, 109500], target: [50295, 42750, 107200] },
+            { name: '样板·包装码垛 W10117', mode: 'orbit', pos: [67500, 56000, 11500], target: [76700, 48000, 8500] },
+            { name: '样板·蒸发冷 T10102', mode: 'orbit', pos: [69000, 44500, 23500], target: [77725, 53000, 20500] },
+            { name: '样板·造粒机 A10109', mode: 'orbit', pos: [46000, 44500, 100800], target: [49695, 48500, 99000] },
+            { name: '详图·成品料仓 V10115', mode: 'orbit', pos: [87000, 34000, 21000], target: [76700, 44500, 15500] },
+            { name: '详图·粉体流冷却器 E10101', mode: 'orbit', pos: [88500, 21500, 23500], target: [77100, 27500, 19500] },
+            { name: '详图·塔上混槽/洗涤塔', mode: 'orbit', pos: [61000, 32000, 121000], target: [49500, 43000, 114000] },
+            { name: '详图·管口无缝桥接/溜槽', mode: 'orbit', pos: [26000, 27500, 1500], target: [22000, 36000, -2500] },
+            { name: '详图·布袋除尘/风机蜗壳', mode: 'orbit', pos: [67000, 18000, 8500], target: [60400, 22500, 4500] },
+            { name: '利旧框架 (+18m)', mode: 'orbit', pos: [112000, -5000, 36000], target: [76600, 32000, 18000] },
+            { name: '塔顶造粒 (+107m)', mode: 'walk', pos: [49695, 39500, 108500], target: [49695, 48500, 107000] },
+            { name: '地坑配料 (-4m)', mode: 'walk', pos: [25000, 36000, -2800], target: [25000, 31860, -3900] },
+            { name: '地坑主深坑 (-5.5m)', mode: 'walk', pos: [13500, 36000, -3800], target: [36000, 36000, -3900] },
+            { name: '西斜坡通道 (-2.9→-5.5)', mode: 'walk', pos: [1500, 37000, -1200], target: [12000, 37000, -4500] },
+            { name: '东地坑&楼梯二 (-5.5m)', mode: 'walk', pos: [58500, 33000, -3800], target: [65500, 26000, -3500] },
+            { name: '方塔地下一层 (-8.5m)', mode: 'walk', pos: [46000, 31000, -6800], target: [51000, 31600, -7200] },
+            { name: '车间 ±0.000 地面', mode: 'walk', pos: [25000, 15000, 1700], target: [25000, 36000, 1200] },
+            { name: '塔内接料盘 (+5.1m)', mode: 'walk', pos: [49695, 42000, 3200], target: [49695, 48500, 6200] },
+            { name: '+14.4m 钢走道', mode: 'walk', pos: [40000, 33000, 16100], target: [49695, 48500, 15800] },
+            { name: '塔顶设备层 (+116m)', mode: 'walk', pos: [49695, 41500, 117700], target: [49695, 51000, 117500] },
+          ];
+
+          let scene, camera, renderer, controls, pickMeshes = [], clipPlane = null, baseSceneChildren = 2;
+          let nwdBinBuf = null;
+          let walkYaw = 0.0, walkPitch = 0.0;
+          const keysDown = new Set();
+          let dragLookActive = false, dragMovedPx = 0, lastPointerX = 0, lastPointerY = 0;
+
+          const currentProject = computed(() => projects.value.find(p => p.key === selectedKey.value));
+          const counts = computed(() => currentProject.value?.confirmed_counts || {});
+          const unconfirmedList = computed(() => model.value?.unconfirmed_items || []);
+          const crossList = computed(() => summary.value?.cross_sheet?.discrepancies || []);
+          const crossConflictCodes = computed(() => new Set(crossList.value.map(d => d.code)));
+
+          function updateWalkAnglesFromVec(vx, vy, vz) {
+            const len = Math.hypot(vx, vy, vz) || 1;
+            walkYaw = Math.atan2(vy, vx);
+            walkPitch = Math.max(-1.42, Math.min(1.42, Math.asin(Math.max(-1, Math.min(1, vz / len)))));
+          }
+
+          function applyWalkLook() {
+            if (!camera) return;
+            const cp = Math.cos(walkPitch);
+            const fx = cp * Math.cos(walkYaw), fy = cp * Math.sin(walkYaw), fz = Math.sin(walkPitch);
+            camera.up.set(0, 0, 1);
+            camera.lookAt(camera.position.x + fx * 1000, camera.position.y + fy * 1000, camera.position.z + fz * 1000);
+          }
+
+          function applyClipping() {
+            if (!renderer || !THREE) return;
+            if (!clipPlane) clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), clipZM.value * 1000);
+            clipPlane.constant = clipZM.value * 1000;
+            renderer.localClippingEnabled = true;
+            renderer.clippingPlanes = clipEnabled.value ? [clipPlane] : [];
+          }
+
+          function setQuickClip(zM) {
+            clipZM.value = zM;
+            clipEnabled.value = true;
+            applyClipping();
+          }
+
+          function setNavMode(mode) {
+            if (navMode.value === mode) return;
+            navMode.value = mode;
+            if (!camera || !controls) return;
+            if (mode === 'walk') {
+              const dir = controls.target.clone().sub(camera.position);
+              updateWalkAnglesFromVec(dir.x, dir.y, dir.z);
+              controls.enabled = false;
+              applyWalkLook();
+            } else {
+              if (document.pointerLockElement === renderer?.domElement) document.exitPointerLock();
+              const cp = Math.cos(walkPitch);
+              controls.target.set(
+                camera.position.x + cp * Math.cos(walkYaw) * 12000,
+                camera.position.y + cp * Math.sin(walkYaw) * 12000,
+                camera.position.z + Math.sin(walkPitch) * 12000,
+              );
+              controls.enabled = true;
+              controls.update();
+            }
+          }
+
+          function togglePointerLock() {
+            if (!renderer) return;
+            if (document.pointerLockElement === renderer.domElement) {
+              document.exitPointerLock();
+            } else {
+              if (navMode.value !== 'walk') setNavMode('walk');
+              renderer.domElement.requestPointerLock?.();
+            }
+          }
+
+          function teleportTo(preset) {
+            initThree();
+            if (!camera || !controls) return;
+            camera.position.set(preset.pos[0], preset.pos[1], preset.pos[2]);
+            if (preset.mode === 'orbit') {
+              if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
+              navMode.value = 'orbit';
+              controls.enabled = true;
+              controls.target.set(preset.target[0], preset.target[1], preset.target[2]);
+              controls.update();
+            } else {
+              navMode.value = 'walk';
+              controls.enabled = false;
+              updateWalkAnglesFromVec(preset.target[0] - preset.pos[0], preset.target[1] - preset.pos[1], preset.target[2] - preset.pos[2]);
+              applyWalkLook();
+            }
+          }
+
+          function initThree() {
+            if (!THREE || !canvasHost.value || renderer) return;
+            const w = canvasHost.value.clientWidth || 800, h = canvasHost.value.clientHeight || 600;
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, w / h, 100, 1500000);
+            camera.position.set(140000, -110000, 95000);
+            camera.up.set(0, 0, 1);
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.localClippingEnabled = true;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.12;
+            canvasHost.value.innerHTML = '';
+            canvasHost.value.appendChild(renderer.domElement);
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.target.set(50000, 35000, 40000);
+            controls.update();
+            if (RoomEnvironmentClass) {
+              const pmrem = new THREE.PMREMGenerator(renderer);
+              scene.environment = pmrem.fromScene(new RoomEnvironmentClass(), 0.04).texture;
+              pmrem.dispose();
+            }
+            scene.add(new THREE.HemisphereLight(0xeef6ff, 0x263244, 0.75));
+            const dir = new THREE.DirectionalLight(0xffffff, 1.05);
+            dir.position.set(120000, -90000, 180000);
+            scene.add(dir);
+            const rim = new THREE.DirectionalLight(0x93c5fd, 0.45);
+            rim.position.set(-80000, 110000, 90000);
+            scene.add(rim);
+            baseSceneChildren = scene.children.length;
+
+            const dom = renderer.domElement;
+            const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+            dom.addEventListener('contextmenu', (ev) => { if (navMode.value === 'walk') ev.preventDefault(); });
+            dom.addEventListener('mousedown', (ev) => {
+              if (navMode.value === 'walk') {
+                dragLookActive = true;
+                dragMovedPx = 0;
+                lastPointerX = ev.clientX;
+                lastPointerY = ev.clientY;
+              }
+            });
+            window.addEventListener('mouseup', () => { dragLookActive = false; });
+            window.addEventListener('mousemove', (ev) => {
+              if (navMode.value !== 'walk') return;
+              if (document.pointerLockElement === dom) {
+                walkYaw -= ev.movementX * 0.0022;
+                walkPitch = Math.max(-1.42, Math.min(1.42, walkPitch - ev.movementY * 0.0022));
+                applyWalkLook();
+              } else if (dragLookActive) {
+                const dx = ev.clientX - lastPointerX, dy = ev.clientY - lastPointerY;
+                lastPointerX = ev.clientX; lastPointerY = ev.clientY;
+                dragMovedPx += Math.hypot(dx, dy);
+                walkYaw -= dx * 0.004;
+                walkPitch = Math.max(-1.42, Math.min(1.42, walkPitch - dy * 0.004));
+                applyWalkLook();
+              }
+            });
+            dom.addEventListener('wheel', (ev) => {
+              if (navMode.value !== 'walk') return;
+              ev.preventDefault();
+              walkSpeedMps.value = Math.max(1.0, Math.min(25.0, Math.round((walkSpeedMps.value + (ev.deltaY < 0 ? 0.5 : -0.5)) * 2) / 2));
+            }, { passive: false });
+            dom.addEventListener('click', (ev) => {
+              if (navMode.value === 'walk' && (document.pointerLockElement === dom || dragMovedPx > 4)) return;
+              const rect = dom.getBoundingClientRect();
+              mouse.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+              mouse.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+              raycaster.setFromCamera(mouse, camera);
+              const hits = raycaster.intersectObjects(pickMeshes, false);
+              if (hits.length > 0 && hits[0].object.userData.item) {
+                selectedItem.value = hits[0].object.userData.item;
+                tab.value = 'props';
+              }
+            });
+            document.addEventListener('pointerlockchange', () => {
+              pointerLocked.value = (document.pointerLockElement === dom);
+            });
+            window.addEventListener('keydown', (ev) => {
+              const tag = (ev.target?.tagName || '').toUpperCase();
+              if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+              if (ev.code === 'KeyF') { setNavMode(navMode.value === 'walk' ? 'orbit' : 'walk'); return; }
+              keysDown.add(ev.code);
+              if (navMode.value === 'walk' && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.code)) {
+                ev.preventDefault();
+              }
+            });
+            window.addEventListener('keyup', (ev) => { keysDown.delete(ev.code); });
+            window.addEventListener('blur', () => { keysDown.clear(); dragLookActive = false; });
+            window.addEventListener('resize', () => {
+              if (!canvasHost.value) return;
+              camera.aspect = canvasHost.value.clientWidth / canvasHost.value.clientHeight;
+              camera.updateProjectionMatrix();
+              renderer.setSize(canvasHost.value.clientWidth, canvasHost.value.clientHeight);
+            });
+
+            let lastTs = performance.now();
+            (function animate(now) {
+              requestAnimationFrame(animate);
+              const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+              lastTs = now;
+              if (navMode.value === 'walk') {
+                const cp = Math.cos(walkPitch);
+                const fx = cp * Math.cos(walkYaw), fy = cp * Math.sin(walkYaw), fz = Math.sin(walkPitch);
+                const rx = Math.sin(walkYaw), ry = -Math.cos(walkYaw);
+                let mult = 1.0;
+                if (keysDown.has('ShiftLeft') || keysDown.has('ShiftRight')) mult = 3.0;
+                else if (keysDown.has('AltLeft') || keysDown.has('AltRight')) mult = 0.3;
+                const step = walkSpeedMps.value * 1000.0 * mult * dt;
+                if (keysDown.has('KeyW') || keysDown.has('ArrowUp')) camera.position.set(camera.position.x + fx * step, camera.position.y + fy * step, camera.position.z + fz * step);
+                if (keysDown.has('KeyS') || keysDown.has('ArrowDown')) camera.position.set(camera.position.x - fx * step, camera.position.y - fy * step, camera.position.z - fz * step);
+                if (keysDown.has('KeyD') || keysDown.has('ArrowRight')) camera.position.set(camera.position.x + rx * step, camera.position.y + ry * step, camera.position.z);
+                if (keysDown.has('KeyA') || keysDown.has('ArrowLeft')) camera.position.set(camera.position.x - rx * step, camera.position.y - ry * step, camera.position.z);
+                if (keysDown.has('KeyE') || keysDown.has('Space')) camera.position.z += step;
+                if (keysDown.has('KeyQ') || keysDown.has('KeyC')) camera.position.z -= step;
+                applyWalkLook();
+              } else {
+                controls.update();
+              }
+              hudCoord.value = {
+                x: (camera.position.x / 1000).toFixed(1),
+                y: (camera.position.y / 1000).toFixed(1),
+                z: (camera.position.z / 1000).toFixed(2),
+              };
+              renderer.render(scene, camera);
+            })(performance.now());
+            applyClipping();
+          }
+
+          function resolveColor(kind, code, matTag, sectionShape) {
+            const m = (matTag || '').toUpperCase();
+            const c = (code || '').toUpperCase();
+            const shp = (sectionShape || '').toUpperCase();
+            if (colorMode.value === 'category') {
+              if (kind === 'column') return 0x38bdf8;
+              if (kind === 'beam') {
+                const isSteel = m === 'Q355B' || m === 'Q355' || m === 'Q235B' || m === 'Q235' || m === 'STEEL'
+                  || m === 'BRACING_STEEL' || m === 'PURLIN_GALV' || m === 'STEEL_PLATE' || m === 'STEEL_CONN' || m === 'STEEL_GRATING'
+                  || shp.includes('H') || shp.includes('BOX') || shp.includes('C') || shp.includes('I')
+                  || c.startsWith('GJ') || c.startsWith('XL') || c.startsWith('WXL') || c.startsWith('QXL') || c.startsWith('ZLT_144_');
+                return isSteel ? 0x4a6888 : 0x22c55e;
+              }
+              if (kind === 'wall') return m === 'TOWER_RED' ? 0xa4161c : (m === 'TOWER_WHITE' ? 0xf8fafc : (m === 'CLADDING_WALL' ? 0xd6dde5 : (m === 'MASONRY' ? 0xbc8062 : 0xbcbab4)));
+              if (kind === 'slab') return m === 'CLADDING_ROOF' ? 0x2c6096 : (m === 'STEEL_PLATE' ? 0x4e565e : (m === 'STEEL_GRATING' ? 0x9ca4ac : 0x64748b));
+              if (kind === 'foundation') return 0xa855f7;
+              if (kind === 'stair') return 0xf59e0b;
+              if (kind === 'railing') return 0xeab308;
+              if (kind === 'equipment') return 0x14b8a6;
+              return 0x94a3b8;
+            }
+            if (m === 'CLADDING_WALL') return 0xd6dde5;
+            if (m === 'TOWER_WHITE') return 0xf8fafc;
+            if (m === 'TOWER_RED') return 0xa4161c;
+            if (m === 'TOWER_LOGO_BLUE') return 0x10266c;
+            if (m === 'TOWER_LOGO_GOLD') return 0xcc9214;
+            if (m === 'CLADDING_ROOF') return 0x2c6096;
+            if (m === 'PURLIN_GALV') return 0xd4dae0;
+            if (m === 'STEEL_PLATE') return 0x4e565e;
+            if (m === 'STEEL_CONN') return 0x5c6672;
+            if (m === 'WINDOW_FRAME' || m === 'WINDOW_WOOD') return 0xf4f6f8;
+            if (m === 'WINDOW_GLASS') return 0x344a5c;
+            if (m === 'MASONRY') return 0xbc8062;
+            if (m === 'SCRAPER_TRAY' || m === 'C35') return 0xb2b0aa;
+            if (m === 'C40') return 0xa8a7a2;
+            if (m === 'C30') return 0xbcbab4;
+            if (m === 'C20' || m === 'C15') return 0xcac8c2;
+            if (m === 'STEEL_GRATING') return 0x9ca4ac;
+            if (m === 'STAIR_C30') return 0xc8c0b4;
+            if (m === 'RAILING_STEEL') return 0xeab308;
+            if (m === 'BRACING_STEEL') return 0x3e6e94;
+            if (m === 'Q355B' || m === 'Q355' || m === 'STEEL') return 0x4a6888;
+            if (m === 'Q235B' || m === 'Q235') return 0x587694;
+            if (m === 'PIPE_FIRE') return 0xdc2626;
+            if (m === 'PIPE_WATER') return 0x22c55e;
+            if (m === 'PIPE_STEAM') return 0xef4444;
+            if (m === 'PIPE_GAS') return 0xeab308;
+            if (m === 'PIPE_ACID') return 0xa855f7;
+            if (m === 'PIPE_AIR') return 0x0ea5e9;
+            if (m === 'EQUIP_MEP') return 0x14b8a6;
+            if (m === 'EQUIP_SS304' || m === 'EQUIP_SS316L') return 0xb8c9d4;
+            if (m === 'EQUIP_CS_VESSEL') return 0x3b82a6;
+            if (m === 'EQUIP_FRP') return 0x2a9d8f;
+            if (m === 'EQUIP_MOTOR') return 0x1d4ed8;
+            if (m === 'EQUIP_CONVEYOR') return 0x0d9488;
+            if (m === 'EQUIP_CRUSHER') return 0xd97706;
+            if (m === 'EQUIP_HOIST') return 0xea580c;
+            if (m === 'EQUIP_FRAME') return 0x475569;
+            if (m === 'EQUIP_FLANGE') return 0x64748b;
+            if (m === 'EQUIP_BOLT') return 0x303844;
+            if (m === 'EQUIP_VALVE') return 0xc62828;
+            if (m === 'EQUIP_RUBBER') return 0x262a30;
+            if (m === 'EQUIP_INSULATION') return 0xd8e0e8;
+            if (m === 'EQUIP_COPPER') return 0xba863e;
+            if (m === 'EQUIP_CABINET') return 0xced6dc;
+            if (m === 'EQUIP_SAFETY') return 0xebb923;
+            if (m === 'CABLE_TRAY') return 0xf59e0b;
+            if (kind === 'foundation') return 0x9ca3af;
+            if (kind === 'beam' || kind === 'column') return 0xbec2c6;
+            if (kind === 'stair') return 0xd2c4a8;
+            if (kind === 'railing') return 0xeab308;
+            return 0x94a3b8;
+          }
+
+          function isPitElement(code) {
+            const c = code || '';
+            return c.startsWith('DK_');
+          }
+
+          function isCladdingElement(code, mat) {
+            const c = code || '';
+            if (c.startsWith('CLAD_ZLT_')) return false;
+            const m = (mat || '').toUpperCase();
+            return m === 'CLADDING_WALL' || m === 'CLADDING_ROOF' || m === 'MASONRY'
+              || c.startsWith('CLAD_') || c.startsWith('PLINTH_') || c.startsWith('ROOF_') || c.startsWith('W14_CLAD');
+          }
+
+          function isTowerOuterWall(code) {
+            const c = code || '';
+            return c.startsWith('ZLT_BASE') || c.startsWith('ZLT_GND') || c.startsWith('ZLT_LVR') || c.startsWith('ZLT_RING')
+              || c.startsWith('ZLT_C40U') || c.startsWith('ZLT_C35M') || c.startsWith('ZLT_TB')
+              || c.startsWith('ZLT_PARAPET') || c.startsWith('ZLT_CORE_') || c.startsWith('CLAD_ZLT_');
+          }
+
+          function isTowerInternalElement(code, mat, xMm, yMm) {
+            const c = code || '', m = (mat || '').toUpperCase();
+            if (m === 'SCRAPER_TRAY' || m === 'STEEL_GRATING' || m === 'STAIR_C30' || m === 'RAILING_STEEL') return true;
+            if (c.startsWith('ZLT_KZ_') || c.startsWith('ZLT_M15_') || c.startsWith('ZLT_51_') || c.startsWith('ZLT_70_') || c.startsWith('ZLT_144_')
+                || c.startsWith('ZLT_TRAY') || c.startsWith('ZLT_HOPPER') || c.startsWith('ZLT_CH_') || c.startsWith('ZLT_HALF_')
+                || c.startsWith('ZLT_EQ_') || c.startsWith('ZLT98_') || c.startsWith('ZLT102_') || c.startsWith('ZLT107_')
+                || c.startsWith('ZLT111_') || c.startsWith('ZLT116_') || c.startsWith('ZLT118_') || c.startsWith('ZLT121_')
+                || c.startsWith('ZLT_EXT_WALK') || c.startsWith('ZLT_STEEL_WALK') || c.startsWith('ZLT_CANOPY')
+                || c.startsWith('GZ1_') || c.startsWith('HGL1_') || c.startsWith('GL1_') || c.startsWith('XC1_') || c.startsWith('W14_')
+                || c.startsWith('CORE_LOBBY_')
+                || c.startsWith('L-1') || c.startsWith('L_') || c.startsWith('CORE_') || c.startsWith('ST_') || c.startsWith('TL-')
+                || c.startsWith('RL_') || c.startsWith('ZLT_PART_')) return true;
+            if (xMm !== undefined && yMm !== undefined) {
+              return Math.hypot(xMm - 49695, yMm - 48500) <= 10500 || (xMm >= 43700 && xMm <= 55700 && yMm >= 29400 && yMm <= 38600);
+            }
+            return false;
+          }
+
+          function getProceduralTextures() {
+            if (window.__bimTexCache) return window.__bimTexCache;
+            const mkTex = (w, h, drawFn, repeatX = 1, repeatY = 1) => {
+              const cv = document.createElement('canvas');
+              cv.width = w; cv.height = h;
+              drawFn(cv.getContext('2d'), w, h);
+              const t = new THREE.CanvasTexture(cv);
+              t.wrapS = THREE.RepeatWrapping;
+              t.wrapT = THREE.RepeatWrapping;
+              t.repeat.set(repeatX, repeatY);
+              return t;
+            };
+            const ribBump = mkTex(256, 64, (ctx, w, h) => {
+              ctx.fillStyle = '#909090';
+              ctx.fillRect(0, 0, w, h);
+              for (let x = 0; x < w; x += 32) {
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(x, 0, 5, h);
+                ctx.fillStyle = '#585858'; ctx.fillRect(x + 5, 0, 3, h);
+              }
+            }, 1 / 2400, 1 / 2400);
+            const gratingAlpha = mkTex(64, 64, (ctx, w, h) => {
+              ctx.clearRect(0, 0, w, h);
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, 10);
+              ctx.fillRect(0, 32, w, 8);
+              ctx.fillRect(0, 0, 10, h);
+              ctx.fillRect(32, 0, 8, h);
+            }, 1 / 140, 1 / 140);
+            window.__bimTexCache = { ribBump, gratingAlpha };
+            return window.__bimTexCache;
+          }
+
+          function renderScene(resetCamera = false) {
+            if (!THREE || !model.value) return;
+            initThree();
+            const texCache = getProceduralTextures();
+            while (scene.children.length > baseSceneChildren) scene.remove(scene.children[scene.children.length - 1]);
+            pickMeshes = [];
+            const lvMap = {};
+            for (const l of (model.value.levels || [])) lvMap[l.name] = l.elevation_mm;
+
+            const addBox = (w, d, h, x, y, z, color, kind, code, raw, rotZ = 0, opacity = 1.0) => {
+              const transparent = opacity < 0.99;
+              const isCoat = color === 0xf8fafc || color === 0xa4161c;
+              const isSteelBox = kind === 'beam' || kind === 'column' || (code || '').startsWith('W14_');
+              const mat = new THREE.MeshStandardMaterial({
+                color,
+                roughness: isCoat ? 0.42 : (isSteelBox ? 0.48 : 0.62),
+                metalness: isCoat ? 0.03 : (kind === 'beam' ? 0.35 : (kind === 'column' ? 0.30 : 0.10)),
+                bumpMap: (code || '').startsWith('W14_CLAD_V') ? texCache.ribBump : null,
+                bumpScale: (code || '').startsWith('W14_CLAD_V') ? 18 : 0,
+                transparent,
+                opacity,
+                depthWrite: !transparent,
+              });
+              const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.max(15, w), Math.max(15, d), Math.max(15, h)), mat);
+              mesh.position.set(x, y, z);
+              if (rotZ) mesh.rotation.z = rotZ;
+              mesh.userData.item = { kind, code, raw };
+              scene.add(mesh);
+              if (!transparent) pickMeshes.push(mesh);
+            };
+
+            if (layers.value.grids && !viewModes.value.internalsOnly && !viewModes.value.pitOnly) {
+              const gmat = new THREE.LineBasicMaterial({ color: 0x334155 });
+              for (const g of (model.value.grids || [])) {
+                const pts = [new THREE.Vector3(g.start_mm.x_mm, g.start_mm.y_mm, -2000), new THREE.Vector3(g.end_mm.x_mm, g.end_mm.y_mm, -2000)];
+                scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gmat));
+              }
+            }
+            if (layers.value.columns) {
+              for (const c of (model.value.columns || [])) {
+                if (c.source?.confirmation_status !== 'confirmed') continue;
+                if (viewModes.value.pitOnly && !isPitElement(c.code)) continue;
+                if (viewModes.value.internalsOnly && !isTowerInternalElement(c.code, c.material, c.center_mm.x_mm, c.center_mm.y_mm)) continue;
+                const bz = (lvMap[c.base_level] ?? 0) + (c.base_offset_mm || 0);
+                const tz = (lvMap[c.top_level] ?? bz + 2400) + (c.top_offset_mm || 0);
+                const h = Math.max(300, tz - bz);
+                const conflict = highlightConflicts.value && crossConflictCodes.value.has(c.code);
+                addBox(c.section.width_mm || 300, c.section.depth_mm || 350, h, c.center_mm.x_mm, c.center_mm.y_mm, bz + h / 2, conflict ? 0xf59e0b : resolveColor('column', c.code, c.material, c.section?.shape), 'column', c.code, c, (c.rotation_deg || 0) * Math.PI / 180);
+              }
+            }
+            if (layers.value.beams) {
+              for (const b of (model.value.beams || [])) {
+                if (b.source?.confirmation_status !== 'confirmed') continue;
+                if (viewModes.value.pitOnly && !isPitElement(b.code)) continue;
+                const mx = (b.start_mm.x_mm + b.end_mm.x_mm) / 2, my = (b.start_mm.y_mm + b.end_mm.y_mm) / 2;
+                if (viewModes.value.internalsOnly && !isTowerInternalElement(b.code, b.material, mx, my)) continue;
+                const z0 = (lvMap[b.reference_level] ?? 0) + (b.z_offset_mm || 0);
+                const z1 = (lvMap[b.reference_level] ?? 0) + (b.end_z_offset_mm ?? (b.z_offset_mm || 0));
+                const v0 = new THREE.Vector3(b.start_mm.x_mm, b.start_mm.y_mm, z0 - (b.section.depth_mm || 500) / 2);
+                const v1 = new THREE.Vector3(b.end_mm.x_mm, b.end_mm.y_mm, z1 - (b.section.depth_mm || 500) / 2);
+                const dir = new THREE.Vector3().subVectors(v1, v0);
+                const len = dir.length();
+                if (len < 10) continue;
+                const bShape = (b.section?.shape || '').toLowerCase();
+                const isDbl = bShape.startsWith('double_');
+                const bw = (b.section.width_mm || 250) * (isDbl ? 2.05 : 1.0);
+                const bd = b.section.depth_mm || 500;
+                const mat = new THREE.MeshStandardMaterial({ color: resolveColor('beam', b.code, b.material, b.section?.shape), roughness: 0.5 });
+                let geo;
+                let mesh;
+                if (bShape === 'pipe_steel') {
+                  const r = 0.5 * (b.section.diameter_mm || b.section.width_mm || 120);
+                  geo = new THREE.CylinderGeometry(r, r, len, 12);
+                  mesh = new THREE.Mesh(geo, mat);
+                  mesh.position.copy(v0).addScaledVector(dir, 0.5);
+                  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+                } else {
+                  geo = new THREE.BoxGeometry(len, bw, bd);
+                  mesh = new THREE.Mesh(geo, mat);
+                  mesh.position.copy(v0).addScaledVector(dir, 0.5);
+                  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir.clone().normalize());
+                }
+                mesh.userData.item = { kind: 'beam', code: b.code, raw: b };
+                scene.add(mesh);
+                pickMeshes.push(mesh);
+              }
+            }
+            if (layers.value.walls) {
+              for (const w of (model.value.walls || [])) {
+                if (w.source?.confirmation_status !== 'confirmed') continue;
+                if (viewModes.value.pitOnly && !isPitElement(w.code)) continue;
+                const cladding = isCladdingElement(w.code, w.material);
+                const towerOuter = isTowerOuterWall(w.code);
+                if (cladding && (viewModes.value.hideCladding || viewModes.value.internalsOnly)) continue;
+                if (viewModes.value.internalsOnly && !towerOuter && !isTowerInternalElement(w.code, w.material)) continue;
+                const opacity = (towerOuter && (viewModes.value.translucentTower || viewModes.value.internalsOnly)) ? 0.16 : 1.0;
+                const bz = (lvMap[w.base_level] ?? 0) + (w.base_offset_mm || 0);
+                const tz0 = (lvMap[w.top_level] ?? bz + 1500) + (w.top_offset_mm || 0);
+                const tz1 = (lvMap[w.top_level] ?? bz + 1500) + (w.end_top_offset_mm ?? (w.top_offset_mm || 0));
+                const h0 = Math.max(200, tz0 - bz), h1 = Math.max(200, tz1 - bz);
+                const wColor = resolveColor('wall', w.code, w.material);
+
+                if (w.arc_mid_mm) {
+                  const arc = arcCircle3Pt([w.start_mm.x_mm, w.start_mm.y_mm], [w.arc_mid_mm.x_mm, w.arc_mid_mm.y_mm], [w.end_mm.x_mm, w.end_mm.y_mm]);
+                  if (!arc) continue;
+                  const segs = Math.max(12, Math.round(Math.abs(arc.sweep) / (Math.PI / 48)));
+                  for (let i = 0; i < segs; i++) {
+                    const aA = arc.a1 + arc.sweep * (i / segs), aB = arc.a1 + arc.sweep * ((i + 1) / segs);
+                    const xA = arc.ux + arc.r * Math.cos(aA), yA = arc.uy + arc.r * Math.sin(aA);
+                    const xB = arc.ux + arc.r * Math.cos(aB), yB = arc.uy + arc.r * Math.sin(aB);
+                    addBox(Math.hypot(xB - xA, yB - yA) + 40, w.thickness_mm || 450, h0, (xA + xB) / 2, (yA + yB) / 2, bz + h0 / 2, wColor, 'wall', w.code, w, Math.atan2(yB - yA, xB - xA), opacity);
+                  }
+                } else {
+                  const dx = w.end_mm.x_mm - w.start_mm.x_mm, dy = w.end_mm.y_mm - w.start_mm.y_mm;
+                  const len = Math.hypot(dx, dy);
+                  if (len < 10) continue;
+                  const openings = w.openings || [];
+                  const isCladWall = (w.code || '').startsWith('CLAD_');
+                  const isDoorCode = (code) => /^(JLM|M1524|GFM1524_ST|GFM1224_ST|GFM1224_S0|DK_DOOR_W_M55|DK_DOOR_E_M55)/.test(code || '');
+                  const validOps = [];
+                  const bottomNotches = [];
+                  for (const op of openings) {
+                    const u0 = op.offset_from_start_mm, u1 = u0 + op.width_mm;
+                    const v0 = op.sill_height_mm, v1 = v0 + op.height_mm;
+                    const topLocal = Math.min(h0 + (h1 - h0) * (u0 / len), h0 + (h1 - h0) * (u1 / len));
+                    if (u0 >= 50 && u1 <= len - 50 && v0 >= 0 && v1 <= topLocal - 50) {
+                      const touchBottom = v0 <= 25 && (isCladWall || isDoorCode(op.code));
+                      validOps.push({ op, u0, u1, v0, v1, touchBottom });
+                      if (touchBottom) bottomNotches.push({ u0, u1, v1 });
+                    }
+                  }
+                  if (Math.abs(h1 - h0) > 5 || validOps.length > 0) {
+                    const shape = new THREE.Shape();
+                    bottomNotches.sort((a, b) => a.u0 - b.u0);
+                    shape.moveTo(0, 0);
+                    let curU = 0, curY = 0;
+                    for (const bn of bottomNotches) {
+                      if (bn.u0 > curU + 1) {
+                        if (curY !== 0) { shape.lineTo(curU, 0); curY = 0; }
+                        shape.lineTo(bn.u0, 0);
+                      }
+                      shape.lineTo(bn.u0, bn.v1);
+                      shape.lineTo(bn.u1, bn.v1);
+                      curU = bn.u1;
+                      curY = bn.v1;
+                    }
+                    if (curY !== 0) shape.lineTo(curU, 0);
+                    shape.lineTo(len, 0);
+                    shape.lineTo(len, h1);
+                    shape.lineTo(0, h0);
+                    shape.closePath();
+                    for (const { op, u0, u1, v0, v1, touchBottom } of validOps) {
+                      const hv0 = touchBottom ? 0 : Math.max(2, v0);
+                      if (!touchBottom) {
+                        const hole = new THREE.Path();
+                        hole.moveTo(u0, hv0); hole.lineTo(u1, hv0); hole.lineTo(u1, v1); hole.lineTo(u0, v1); hole.closePath();
+                        shape.holes.push(hole);
+                      }
+                      const angW = Math.atan2(dy, dx);
+                      const uxW = Math.cos(angW), uyW = Math.sin(angW);
+                      const umid = 0.5 * (u0 + u1), ww = u1 - u0;
+                      if ((op.code || '').startsWith('C')) {
+                        const wh = v1 - Math.max(2, v0);
+                        const wcz = bz + 0.5 * (Math.max(2, v0) + v1);
+                        const wxm = w.start_mm.x_mm + uxW * umid, wym = w.start_mm.y_mm + uyW * umid;
+                        const fCol = 0xf4f6f8, gCol = 0x344a5c;
+                        const fDepth = (w.thickness_mm || 100) + 24;
+                        addBox(ww - 80, 18, wh - 80, wxm, wym, wcz, gCol, 'wall', op.code, w, angW, 0.38);
+                        const bars = [
+                          [u0 + 30, wcz, 60, wh], [u1 - 30, wcz, 60, wh],
+                          [umid, bz + Math.max(2, v0) + 30, ww, 60], [umid, bz + v1 - 30, ww, 60],
+                        ];
+                        if (ww >= 2400 && wh <= 1650) {
+                          const cols = Math.max(2, Math.min(8, Math.round(ww / 750)));
+                          bars.push([umid, wcz, ww - 60, 38]);
+                          for (let ci = 1; ci < cols; ci++) bars.push([u0 + ww * (ci / cols), wcz, 38, wh - 60]);
+                        } else if (ww >= 2400) {
+                          const zTr = bz + v1 - 450;
+                          bars.push([umid, zTr, ww - 60, 42]);
+                          for (const frac of [1 / 3, 2 / 3]) bars.push([u0 + ww * frac, wcz, 42, wh - 60]);
+                          const panW = ww / 3;
+                          for (let si = 0; si < 2; si++) {
+                            const su0 = u0 + si * panW + 45, su1 = u0 + (si + 1) * panW - 45;
+                            const szMid = 0.5 * (bz + Math.max(2, v0) + 45 + zTr - 40), sh = (zTr - 40) - (bz + Math.max(2, v0) + 45);
+                            bars.push([su0, szMid, 28, sh], [su1, szMid, 28, sh], [0.5 * (su0 + su1), bz + Math.max(2, v0) + 55, panW - 70, 28]);
+                          }
+                        } else {
+                          bars.push([umid, bz + v1 - 0.32 * wh, ww - 60, 38], [umid, wcz, 38, wh - 60]);
+                        }
+                        for (const [mu, mz, mw, mh] of bars) {
+                          addBox(mw, fDepth, mh, w.start_mm.x_mm + uxW * mu, w.start_mm.y_mm + uyW * mu, mz, fCol, 'wall', op.code + '_M', w, angW, 1.0);
+                        }
+                      } else if (isDoorCode(op.code)) {
+                        const doorZ0 = (isCladWall && v0 <= 25) ? 0 : (bz + v0);
+                        const doorZ1 = bz + v1;
+                        const dh = Math.max(400, doorZ1 - doorZ0);
+                        const dcz = 0.5 * (doorZ0 + doorZ1);
+                        const wxm = w.start_mm.x_mm + uxW * umid, wym = w.start_mm.y_mm + uyW * umid;
+                        const fDepth = (w.thickness_mm || 100) + 40;
+                        if ((op.code || '').startsWith('JLM')) {
+                          // Roll-up shutter door (卷帘门): slat curtain, horizontal ribs, top hood box & side tracks
+                          const curH = Math.max(400, dh - 280);
+                          addBox(ww - 140, 46, curH, wxm, wym, doorZ0 + curH / 2, 0xbac2ca, 'wall', op.code, w, angW, 1.0);
+                          for (let rz = doorZ0 + 220; rz < doorZ0 + curH - 120; rz += 300) {
+                            addBox(ww - 150, 56, 16, wxm, wym, rz, 0x848e98, 'wall', op.code + '_SLAT', w, angW, 1.0);
+                          }
+                          addBox(ww + 120, fDepth + 140, 340, wxm, wym, doorZ1 - 150, 0x76808a, 'wall', op.code + '_BOX', w, angW, 1.0);
+                          addBox(80, fDepth + 20, dh, w.start_mm.x_mm + uxW * (u0 + 40), w.start_mm.y_mm + uyW * (u0 + 40), dcz, 0x4a525c, 'wall', op.code + '_RL', w, angW, 1.0);
+                          addBox(80, fDepth + 20, dh, w.start_mm.x_mm + uxW * (u1 - 40), w.start_mm.y_mm + uyW * (u1 - 40), dcz, 0x4a525c, 'wall', op.code + '_RR', w, angW, 1.0);
+                        } else {
+                          // Double steel fire door (防火门): dark frame, double flush leaf, center seam & handles
+                          addBox(70, fDepth, dh, w.start_mm.x_mm + uxW * (u0 + 35), w.start_mm.y_mm + uyW * (u0 + 35), dcz, 0x4a525c, 'wall', op.code + '_FL', w, angW, 1.0);
+                          addBox(70, fDepth, dh, w.start_mm.x_mm + uxW * (u1 - 35), w.start_mm.y_mm + uyW * (u1 - 35), dcz, 0x4a525c, 'wall', op.code + '_FR', w, angW, 1.0);
+                          addBox(ww, fDepth, 70, wxm, wym, doorZ1 - 35, 0x4a525c, 'wall', op.code + '_FH', w, angW, 1.0);
+                          addBox(ww - 150, 52, dh - 75, wxm, wym, dcz - 32, 0x8e98a2, 'wall', op.code, w, angW, 1.0);
+                          addBox(22, 62, dh - 85, wxm, wym, dcz - 32, 0x2f3740, 'wall', op.code + '_SEAM', w, angW, 1.0);
+                          for (const hOff of [-75, 75]) {
+                            addBox(26, 110, 140, w.start_mm.x_mm + uxW * (umid + hOff), w.start_mm.y_mm + uyW * (umid + hOff), doorZ0 + 1050, 0xd8dee6, 'wall', op.code + '_HDL', w, angW, 1.0);
+                          }
+                        }
+                      }
+                    }
+                    const thick = w.thickness_mm || 250;
+                    const geo = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false });
+                    geo.translate(0, 0, -thick / 2);
+                    geo.rotateX(Math.PI / 2);
+                    const transparent = opacity < 0.99;
+                    const mat = new THREE.MeshStandardMaterial({ color: wColor, roughness: 0.6, side: THREE.DoubleSide, transparent, opacity, depthWrite: !transparent });
+                    const mesh = new THREE.Mesh(geo, mat);
+                    mesh.position.set(w.start_mm.x_mm, w.start_mm.y_mm, bz);
+                    mesh.rotation.z = Math.atan2(dy, dx);
+                    mesh.userData.item = { kind: 'wall', code: w.code, raw: w };
+                    scene.add(mesh);
+                    if (!transparent) pickMeshes.push(mesh);
+                  } else {
+                    addBox(len, w.thickness_mm || 300, h0, (w.start_mm.x_mm + w.end_mm.x_mm) / 2, (w.start_mm.y_mm + w.end_mm.y_mm) / 2, bz + h0 / 2, wColor, 'wall', w.code, w, Math.atan2(dy, dx), opacity);
+                  }
+                }
+              }
+            }
+            if (layers.value.foundations && !viewModes.value.internalsOnly && !viewModes.value.pitOnly) {
+              for (const f of (model.value.foundations || [])) {
+                if (f.source?.confirmation_status !== 'confirmed') continue;
+                const z = (lvMap[f.level_name] ?? -2000) + (f.elevation_offset_mm || 0);
+                addBox(f.width_mm, f.length_mm, f.thickness_mm || 600, f.center_mm.x_mm, f.center_mm.y_mm, z - (f.thickness_mm || 600) / 2, resolveColor('foundation', f.code, f.material), 'foundation', f.code, f, (f.rotation_deg || 0) * Math.PI / 180);
+              }
+            }
+            function buildSmoothConicalAnnulus(rInner, rOuter, thick, drop, segs = 96) {
+              const positions = [];
+              const normals = [];
+              const indices = [];
+              const dr = Math.max(10, rOuter - rInner);
+              const nLen = Math.hypot(drop, dr) || 1;
+              const nr = drop / nLen, nz = dr / nLen;
+              const addRingVertex = (x, y, z, nx, ny, nz_) => {
+                positions.push(x, y, z);
+                normals.push(nx, ny, nz_);
+                return positions.length / 3 - 1;
+              };
+              const pushQuad = (a, b, c, d) => { indices.push(a, b, c, a, c, d); };
+              // 1. Top & Bottom conical faces (analytical cone normals for silky smooth shading)
+              const topOut = [], topIn = [], botOut = [], botIn = [];
+              for (let i = 0; i <= segs; i++) {
+                const a = (i / segs) * Math.PI * 2;
+                const ca = Math.cos(a), sa = Math.sin(a);
+                topOut.push(addRingVertex(rOuter * ca, rOuter * sa, 0, -nr * ca, -nr * sa, nz));
+                topIn.push(addRingVertex(rInner * ca, rInner * sa, -drop, -nr * ca, -nr * sa, nz));
+                botOut.push(addRingVertex(rOuter * ca, rOuter * sa, -thick, nr * ca, nr * sa, -nz));
+                botIn.push(addRingVertex(rInner * ca, rInner * sa, -drop - thick, nr * ca, nr * sa, -nz));
+              }
+              for (let i = 0; i < segs; i++) {
+                pushQuad(topIn[i], topOut[i], topOut[i + 1], topIn[i + 1]);
+                pushQuad(botOut[i], botIn[i], botIn[i + 1], botOut[i + 1]);
+              }
+              // 2. Outer & Inner cylindrical rims
+              const rimOutTop = [], rimOutBot = [], rimInTop = [], rimInBot = [];
+              for (let i = 0; i <= segs; i++) {
+                const a = (i / segs) * Math.PI * 2;
+                const ca = Math.cos(a), sa = Math.sin(a);
+                rimOutTop.push(addRingVertex(rOuter * ca, rOuter * sa, 0, ca, sa, 0));
+                rimOutBot.push(addRingVertex(rOuter * ca, rOuter * sa, -thick, ca, sa, 0));
+                rimInTop.push(addRingVertex(rInner * ca, rInner * sa, -drop, -ca, -sa, 0));
+                rimInBot.push(addRingVertex(rInner * ca, rInner * sa, -drop - thick, -ca, -sa, 0));
+              }
+              for (let i = 0; i < segs; i++) {
+                pushQuad(rimOutBot[i], rimOutBot[i + 1], rimOutTop[i + 1], rimOutTop[i]);
+                pushQuad(rimInTop[i], rimInTop[i + 1], rimInBot[i + 1], rimInBot[i]);
+              }
+              const geo = new THREE.BufferGeometry();
+              geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+              geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+              geo.setIndex(indices);
+              return geo;
+            }
+            if (layers.value.slabs) {
+              for (const s of (model.value.slabs || [])) {
+                if (s.source?.confirmation_status !== 'confirmed' || (s.boundary_mm || []).length < 3) continue;
+                if (viewModes.value.pitOnly && !isPitElement(s.code)) continue;
+                if (viewModes.value.hideGroundAndPitRoof && (s.code === 'PLANT_GROUND_0.000' || s.code === 'DK_ROOF_WEST' || s.code === 'DK_ROOF_EAST')) continue;
+                const cladding = isCladdingElement(s.code, s.material);
+                if (cladding && (viewModes.value.hideCladding || viewModes.value.internalsOnly)) continue;
+                if (viewModes.value.internalsOnly && !isTowerInternalElement(s.code, s.material)) continue;
+                const thick = s.thickness_mm || 120;
+                const matColor = resolveColor('slab', s.code, s.material);
+                const isGrating = s.material === 'STEEL_GRATING';
+                const isSteelPlate = s.material === 'STEEL_PLATE';
+                const isHighlight = Boolean(s.conical_slope_drop_mm) || s.material === 'STAIR_C30' || cladding || isGrating || isSteelPlate;
+                const mat = new THREE.MeshStandardMaterial({
+                  color: matColor,
+                  roughness: isGrating || isSteelPlate ? 0.42 : (cladding ? 0.38 : 0.62),
+                  metalness: isGrating || isSteelPlate ? 0.65 : (cladding ? 0.35 : 0.08),
+                  bumpMap: cladding ? texCache.ribBump : null,
+                  bumpScale: cladding ? 22 : 0,
+                  alphaMap: isGrating ? texCache.gratingAlpha : null,
+                  alphaTest: isGrating ? 0.35 : 0,
+                  side: THREE.DoubleSide,
+                  transparent: !isHighlight && !isGrating,
+                  opacity: isGrating ? 1.0 : (isHighlight ? (cladding ? 0.92 : 0.95) : 0.65),
+                });
+
+                let geo, meshX = 0, meshY = 0, meshZ = (lvMap[s.reference_level] ?? 0) + (s.z_offset_mm || 0) - thick;
+                if (s.conical_slope_drop_mm) {
+                  const cx = s.boundary_mm.reduce((a, p) => a + p.x_mm, 0) / s.boundary_mm.length;
+                  const cy = s.boundary_mm.reduce((a, p) => a + p.y_mm, 0) / s.boundary_mm.length;
+                  const rOuter = s.boundary_mm.reduce((a, p) => a + Math.hypot(p.x_mm - cx, p.y_mm - cy), 0) / s.boundary_mm.length;
+                  const hole0 = (s.opening_loops_mm || [])[0] || [];
+                  const rInner = hole0.length >= 3 ? hole0.reduce((a, p) => a + Math.hypot(p.x_mm - cx, p.y_mm - cy), 0) / hole0.length : 100;
+                  geo = buildSmoothConicalAnnulus(rInner, rOuter, thick, s.conical_slope_drop_mm, 96);
+                  meshX = cx;
+                  meshY = cy;
+                  meshZ = (lvMap[s.reference_level] ?? 0) + (s.z_offset_mm || 0);
+                } else {
+                  const shape = new THREE.Shape();
+                  s.boundary_mm.forEach((p, idx) => idx === 0 ? shape.moveTo(p.x_mm, p.y_mm) : shape.lineTo(p.x_mm, p.y_mm));
+                  shape.closePath();
+                  for (const loop of (s.opening_loops_mm || [])) {
+                    if (loop.length < 3) continue;
+                    const hole = new THREE.Path();
+                    loop.forEach((p, idx) => idx === 0 ? hole.moveTo(p.x_mm, p.y_mm) : hole.lineTo(p.x_mm, p.y_mm));
+                    hole.closePath();
+                    shape.holes.push(hole);
+                  }
+                  geo = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false });
+                  if (s.slope_start_mm && s.slope_end_mm && s.slope_ratio) {
+                    const dx = s.slope_end_mm.x_mm - s.slope_start_mm.x_mm, dy = s.slope_end_mm.y_mm - s.slope_start_mm.y_mm;
+                    const slen = Math.hypot(dx, dy) || 1;
+                    const ux = dx / slen, uy = dy / slen;
+                    const pos = geo.attributes.position;
+                    for (let i = 0; i < pos.count; i++) {
+                      const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+                      const proj = (vx - s.slope_start_mm.x_mm) * ux + (vy - s.slope_start_mm.y_mm) * uy;
+                      pos.setZ(i, vz + proj * s.slope_ratio);
+                    }
+                    geo.computeVertexNormals();
+                  }
+                }
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(meshX, meshY, meshZ);
+                mesh.userData.item = { kind: 'slab', code: s.code, raw: s };
+                scene.add(mesh);
+                pickMeshes.push(mesh);
+              }
+            }
+            if (layers.value.stairs) {
+              for (const st of (model.value.stairs || [])) {
+                if (st.source?.confirmation_status !== 'confirmed') continue;
+                if (viewModes.value.pitOnly && !isPitElement(st.code)) continue;
+                if (viewModes.value.internalsOnly && !isTowerInternalElement(st.code, st.material)) continue;
+                const dx = st.end_mm.x_mm - st.start_mm.x_mm, dy = st.end_mm.y_mm - st.start_mm.y_mm;
+                const runLen = Math.hypot(dx, dy);
+                if (runLen < 100) continue;
+                const steps = Math.max(1, st.step_count || 10);
+                const rise = st.rise_mm || 1800;
+                const tread = runLen / steps, stepR = rise / steps;
+                const hyp = Math.hypot(runLen, rise) || 1;
+                const waistV = (st.waist_thickness_mm || 150) * (hyp / runLen);
+                const shape = new THREE.Shape();
+                shape.moveTo(0, -waistV);
+                shape.lineTo(0, 0);
+                for (let i = 0; i < steps; i++) {
+                  shape.lineTo(i * tread, (i + 1) * stepR);
+                  shape.lineTo((i + 1) * tread, (i + 1) * stepR);
+                }
+                shape.lineTo(runLen, rise - waistV);
+                shape.closePath();
+                const w = st.width_mm || 1100;
+                const geo = new THREE.ExtrudeGeometry(shape, { depth: w, bevelEnabled: false });
+                geo.translate(0, 0, -w / 2);
+                geo.rotateX(Math.PI / 2);
+                const mat = new THREE.MeshStandardMaterial({ color: resolveColor('stair', st.code, st.material), roughness: 0.5 });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.rotation.z = Math.atan2(dy, dx);
+                mesh.position.set(st.start_mm.x_mm, st.start_mm.y_mm, (lvMap[st.base_level] ?? 0) + (st.base_offset_mm || 0));
+                mesh.userData.item = { kind: 'stair', code: st.code, raw: st };
+                scene.add(mesh);
+                pickMeshes.push(mesh);
+              }
+            }
+            if (layers.value.railings) {
+              const upY = new THREE.Vector3(0, 1, 0);
+              const railMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.4, metalness: 0.45 });
+              for (const rl of (model.value.railings || [])) {
+                if (rl.source?.confirmation_status !== 'confirmed' || (rl.points_3d_mm || []).length < 2) continue;
+                if (viewModes.value.pitOnly && !isPitElement(rl.code)) continue;
+                if (viewModes.value.internalsOnly && !isTowerInternalElement(rl.code, rl.material)) continue;
+                const h = rl.height_mm || 1100;
+                const pts = rl.points_3d_mm;
+                const addTube = (pA, pB, r) => {
+                  const vec = new THREE.Vector3(pB.x - pA.x, pB.y - pA.y, pB.z - pA.z);
+                  const len = vec.length();
+                  if (len < 10) return;
+                  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 6), railMat);
+                  mesh.position.set((pA.x + pB.x) / 2, (pA.y + pB.y) / 2, (pA.z + pB.z) / 2);
+                  mesh.quaternion.setFromUnitVectors(upY, vec.normalize());
+                  mesh.userData.item = { kind: 'railing', code: rl.code, raw: rl };
+                  scene.add(mesh);
+                  pickMeshes.push(mesh);
+                };
+                for (let i = 0; i < pts.length - 1; i++) {
+                  const p0 = pts[i], p1 = pts[i + 1];
+                  addTube({ x: p0.x_mm, y: p0.y_mm, z: p0.z_mm + h }, { x: p1.x_mm, y: p1.y_mm, z: p1.z_mm + h }, 28);
+                  addTube({ x: p0.x_mm, y: p0.y_mm, z: p0.z_mm + h * 0.55 }, { x: p1.x_mm, y: p1.y_mm, z: p1.z_mm + h * 0.55 }, 20);
+                  const segLen = Math.hypot(p1.x_mm - p0.x_mm, p1.y_mm - p0.y_mm, p1.z_mm - p0.z_mm);
+                  const nPosts = Math.max(1, Math.ceil(segLen / 1300));
+                  for (let k = 0; k <= nPosts; k++) {
+                    if (i > 0 && k === 0) continue;
+                    const t = k / nPosts;
+                    const bx = p0.x_mm + (p1.x_mm - p0.x_mm) * t;
+                    const by = p0.y_mm + (p1.y_mm - p0.y_mm) * t;
+                    const bz = p0.z_mm + (p1.z_mm - p0.z_mm) * t;
+                    addTube({ x: bx, y: by, z: bz }, { x: bx, y: by, z: bz + h }, 22);
+                  }
+                }
+              }
+            }
+
+            if (layers.value.equipments) {
+              const upY = new THREE.Vector3(0, 1, 0);
+              const eqMatCache = new Map();
+              const getEqMat = (tag) => {
+                const key = (tag || 'EQUIP_SS304').toUpperCase();
+                if (!eqMatCache.has(key)) {
+                  let metalness = 0.50, roughness = 0.42;
+                  if (key.includes('SS304') || key.includes('SS316L')) { metalness = 0.78; roughness = 0.24; }
+                  else if (key.includes('FLANGE')) { metalness = 0.72; roughness = 0.30; }
+                  else if (key.includes('BOLT')) { metalness = 0.85; roughness = 0.28; }
+                  else if (key.includes('COPPER')) { metalness = 0.88; roughness = 0.22; }
+                  else if (key.includes('INSULATION')) { metalness = 0.82; roughness = 0.26; }
+                  else if (key.includes('RUBBER')) { metalness = 0.05; roughness = 0.85; }
+                  else if (key.includes('VALVE')) { metalness = 0.35; roughness = 0.32; }
+                  else if (key.includes('SAFETY')) { metalness = 0.25; roughness = 0.38; }
+                  else if (key.includes('CABINET')) { metalness = 0.30; roughness = 0.45; }
+                  else if (key.includes('MOTOR')) { metalness = 0.45; roughness = 0.35; }
+                  else if (key.includes('RAILING')) { metalness = 0.25; roughness = 0.38; }
+                  else if (key.includes('CS_VESSEL')) { metalness = 0.42; roughness = 0.40; }
+                  else if (key.includes('FRP')) { metalness = 0.15; roughness = 0.42; }
+                  eqMatCache.set(key, new THREE.MeshStandardMaterial({
+                    color: resolveColor('equipment', '', key),
+                    roughness,
+                    metalness,
+                  }));
+                }
+                return eqMatCache.get(key);
+              };
+              const addEqMesh = (geo, matTag, pos, quat, eq) => {
+                const mesh = new THREE.Mesh(geo, getEqMat(matTag));
+                if (pos) mesh.position.set(pos.x, pos.y, pos.z);
+                if (quat) mesh.quaternion.copy(quat);
+                mesh.userData.item = {
+                  kind: 'equipment',
+                  code: eq.code,
+                  raw: {
+                    code: eq.code,
+                    name: eq.name,
+                    type: eq.equipment_type,
+                    zone: eq.zone,
+                    spec: eq.spec,
+                    material: eq.material,
+                    nozzles: (eq.nozzles || []).map(n => `${n.tag} DN${n.dn_mm} -> ${n.connected_pipe}`),
+                  },
+                };
+                scene.add(mesh);
+                pickMeshes.push(mesh);
+              };
+              const glbCache = new Map();
+              const loadGlbCached = (url) => {
+                if (!glbCache.has(url)) {
+                  const loader = new GLTFLoaderClass();
+                  glbCache.set(url, new Promise((resolve, reject) => {
+                    loader.load(url, (gltf) => resolve(gltf.scene || (gltf.scenes && gltf.scenes[0])), undefined, reject);
+                  }));
+                }
+                return glbCache.get(url);
+              };
+              const buildPipeSweepMesh = (p, mtag, eq) => {
+                const rawPts = (p.path_points_mm || []).map(pt => new THREE.Vector3(pt.x_mm, pt.y_mm, pt.z_mm));
+                const pts = rawPts.length ? [rawPts[0]] : [];
+                for (let i = 1; i < rawPts.length; i++) {
+                  if (rawPts[i].distanceTo(pts[pts.length - 1]) >= 4) pts.push(rawPts[i]);
+                }
+                if (pts.length < 2) return;
+                const rad = Math.max(6, p.radius_mm || 40);
+                const bendR = Math.max(rad * 1.15, p.bend_radius_mm || rad * 2.8);
+                const curvePath = new THREE.CurvePath();
+                let curStart = pts[0];
+                for (let i = 1; i < pts.length - 1; i++) {
+                  const pa = pts[i - 1], pb = pts[i], pc = pts[i + 1];
+                  const la = pa.distanceTo(pb), lc = pb.distanceTo(pc);
+                  const rb = Math.min(bendR, 0.42 * la, 0.42 * lc);
+                  const da = new THREE.Vector3().subVectors(pa, pb).normalize();
+                  const dc = new THREE.Vector3().subVectors(pc, pb).normalize();
+                  if (rb < 4 || Math.abs(da.dot(dc)) > 0.998) {
+                    if (curStart.distanceTo(pb) >= 2) curvePath.add(new THREE.LineCurve3(curStart, pb));
+                    curStart = pb;
+                  } else {
+                    const pin = pb.clone().addScaledVector(da, rb);
+                    const pout = pb.clone().addScaledVector(dc, rb);
+                    if (curStart.distanceTo(pin) >= 2) curvePath.add(new THREE.LineCurve3(curStart, pin));
+                    curvePath.add(new THREE.QuadraticBezierCurve3(pin, pb, pout));
+                    curStart = pout;
+                  }
+                }
+                const lastPt = pts[pts.length - 1];
+                if (curStart.distanceTo(lastPt) >= 2) curvePath.add(new THREE.LineCurve3(curStart, lastPt));
+                if (curvePath.curves.length > 0) {
+                  const segs = Math.min(48, Math.max(12, curvePath.curves.length * 8));
+                  addEqMesh(new THREE.TubeGeometry(curvePath, segs, rad, 14, false), mtag, { x: 0, y: 0, z: 0 }, null, eq);
+                }
+              };
+              const addEqNozzles = (eq) => {
+                for (const noz of (eq.nozzles || [])) {
+                  const dvec = new THREE.Vector3(noz.direction[0], noz.direction[1], noz.direction[2]);
+                  if (dvec.length() < 1e-4) continue;
+                  dvec.normalize();
+                  const len = Math.max(40, noz.length_mm || 180);
+                  const rP = Math.max(15, noz.dn_mm * 0.5);
+                  const rF = rP + Math.max(25, noz.dn_mm * 0.22);
+                  const q = new THREE.Quaternion().setFromUnitVectors(upY, dvec);
+                  const px = noz.position_mm.x_mm, py = noz.position_mm.y_mm, pz = noz.position_mm.z_mm;
+                  addEqMesh(new THREE.CylinderGeometry(rP, rP, len, 16), eq.material, {
+                    x: px - 0.5 * len * dvec.x,
+                    y: py - 0.5 * len * dvec.y,
+                    z: pz - 0.5 * len * dvec.z,
+                  }, q, eq);
+                  addEqMesh(new THREE.CylinderGeometry(rF, rF, 24, 16), 'EQUIP_FLANGE', {
+                    x: px - 12 * dvec.x,
+                    y: py - 12 * dvec.y,
+                    z: pz - 12 * dvec.z,
+                  }, q, eq);
+                  if (noz.dn_mm >= 50) {
+                    const rRF = rP + Math.max(6, (rF - rP) * 0.42);
+                    addEqMesh(new THREE.CylinderGeometry(rRF, rRF, 6, 16), 'EQUIP_FLANGE', {
+                      x: px + 2 * dvec.x,
+                      y: py + 2 * dvec.y,
+                      z: pz + 2 * dvec.z,
+                    }, q, eq);
+                  }
+                }
+              };
+              for (const eq of (model.value.equipments || [])) {
+                if (eq.source?.confirmation_status !== 'confirmed') continue;
+                const isSignage = eq.equipment_type === 'architectural_signage';
+                if (viewModes.value.pitOnly && (eq.zone !== 'pit' || isSignage)) continue;
+                if (viewModes.value.internalsOnly && (eq.zone !== 'tower' || isSignage)) continue;
+                if (eq.preview_glb && GLTFLoaderClass) {
+                  let rel = String(eq.preview_glb).replace(/\\/g, '/');
+                  if (rel.startsWith('cadquery_parts/')) rel = rel.slice('cadquery_parts/'.length);
+                  const glbUrl = `/api/projects/${encodeURIComponent(selectedKey.value)}/cadquery/${rel.split('/').map(encodeURIComponent).join('/')}`;
+                  loadGlbCached(glbUrl).then((proto) => {
+                    if (!proto) return;
+                    const grp = proto.clone(true);
+                    const pt = eq.preview_transform;
+                    if (pt) {
+                      if (pt.mirror_x) grp.scale.x *= -1;
+                      if (pt.yaw_deg) grp.rotation.z = pt.yaw_deg * Math.PI / 180;
+                      const om = pt.origin_mm;
+                      if (Array.isArray(om)) {
+                        grp.position.set(om[0] || 0, om[1] || 0, om[2] || 0);
+                      } else if (om) {
+                        grp.position.set(om.x_mm || 0, om.y_mm || 0, om.z_mm || 0);
+                      }
+                    }
+                    grp.traverse((child) => {
+                      if (child.isMesh) {
+                        if ((pt?.mirror_x || isSignage) && child.material) {
+                          child.material = child.material.clone();
+                          if (pt?.mirror_x) child.material.side = THREE.DoubleSide;
+                          if (isSignage) {
+                            child.material.roughness = 0.40;
+                            child.material.metalness = 0.08;
+                            if (viewModes.value.translucentTower) {
+                              child.material.transparent = true;
+                              child.material.opacity = 0.22;
+                              child.material.depthWrite = false;
+                            }
+                          }
+                        }
+                        child.userData.item = {
+                          kind: 'equipment',
+                          code: eq.code,
+                          raw: {
+                            code: eq.code,
+                            name: eq.name,
+                            type: eq.equipment_type,
+                            zone: eq.zone,
+                            spec: eq.spec,
+                            material: eq.material,
+                            cadquery: rel,
+                            nozzles: (eq.nozzles || []).map(n => `${n.tag} DN${n.dn_mm} -> ${n.connected_pipe}`),
+                          },
+                        };
+                        pickMeshes.push(child);
+                      }
+                    });
+                    scene.add(grp);
+                  }).catch((err) => console.warn('CadQuery GLB fallback failed:', eq.code, err));
+                  const renderEqPrimitive = (p, eq) => {
+                    const mtag = p.material || eq.material;
+                    if (p.shape === 'box' && p.center_mm) {
+                      const geo = new THREE.BoxGeometry(Math.max(8, p.size_x_mm || 100), Math.max(8, p.size_y_mm || 100), Math.max(8, p.size_z_mm || 100));
+                      const eul = new THREE.Euler(0, (p.pitch_deg || 0) * Math.PI / 180, (p.yaw_deg || 0) * Math.PI / 180, 'ZYX');
+                      const q = new THREE.Quaternion().setFromEuler(eul);
+                      addEqMesh(geo, mtag, { x: p.center_mm.x_mm, y: p.center_mm.y_mm, z: p.center_mm.z_mm }, q, eq);
+                    } else if ((p.shape === 'cylinder' || p.shape === 'frustum') && p.start_mm && p.end_mm) {
+                      const vec = new THREE.Vector3(p.end_mm.x_mm - p.start_mm.x_mm, p.end_mm.y_mm - p.start_mm.y_mm, p.end_mm.z_mm - p.start_mm.z_mm);
+                      const len = vec.length();
+                      if (len < 6) return;
+                      const r0 = Math.max(6, p.radius_mm || 50);
+                      const r1 = Math.max(6, p.radius_end_mm ?? r0);
+                      const geo = new THREE.CylinderGeometry(r1, r0, len, 20);
+                      const q = new THREE.Quaternion().setFromUnitVectors(upY, vec.normalize());
+                      addEqMesh(geo, mtag, {
+                        x: 0.5 * (p.start_mm.x_mm + p.end_mm.x_mm),
+                        y: 0.5 * (p.start_mm.y_mm + p.end_mm.y_mm),
+                        z: 0.5 * (p.start_mm.z_mm + p.end_mm.z_mm),
+                      }, q, eq);
+                    } else if (p.shape === 'dome' && p.center_mm) {
+                      const r = Math.max(10, p.radius_mm || 100);
+                      const h = Math.max(10, p.height_mm || 100);
+                      const geo = new THREE.SphereGeometry(r, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+                      geo.scale(1, h / r, 1);
+                      const q = new THREE.Quaternion().setFromUnitVectors(upY, new THREE.Vector3(0, 0, (p.axis_z ?? 1) >= 0 ? 1 : -1));
+                      addEqMesh(geo, mtag, { x: p.center_mm.x_mm, y: p.center_mm.y_mm, z: p.center_mm.z_mm }, q, eq);
+                    } else if (p.shape === 'prism_extrusion' && (p.base_points_mm || []).length >= 3) {
+                      const shp = new THREE.Shape();
+                      p.base_points_mm.forEach((pt, idx) => idx === 0 ? shp.moveTo(pt.x_mm, pt.y_mm) : shp.lineTo(pt.x_mm, pt.y_mm));
+                      shp.closePath();
+                      const h = Math.max(40, (p.z_top_mm ?? 100) - (p.z_bottom_mm ?? 0));
+                      const geo = new THREE.ExtrudeGeometry(shp, { depth: h, bevelEnabled: false });
+                      addEqMesh(geo, mtag, { x: 0, y: 0, z: p.z_bottom_mm ?? 0 }, null, eq);
+                    } else if (p.shape === 'rect_frustum' && p.start_mm && p.end_mm) {
+                      let p0 = p.start_mm, p1 = p.end_mm;
+                      let bx = Math.max(25, p.size_x_mm || 100), by = Math.max(25, p.size_y_mm || 100);
+                      let tx = Math.max(25, p.top_size_x_mm ?? bx), ty = Math.max(25, p.top_size_y_mm ?? by);
+                      if (p1.z_mm < p0.z_mm) {
+                        [p0, p1] = [p1, p0];
+                        [bx, tx] = [tx, bx];
+                        [by, ty] = [ty, by];
+                      }
+                      if (p1.z_mm - p0.z_mm >= 10) {
+                        const yaw = (p.yaw_deg || 0) * Math.PI / 180;
+                        const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+                        const ring = (c, sx, sy) => {
+                          const hx = 0.5 * sx, hy = 0.5 * sy;
+                          return [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]].map(([lx, ly]) => [
+                            c.x_mm + lx * cyw - ly * syw,
+                            c.y_mm + lx * syw + ly * cyw,
+                            c.z_mm,
+                          ]);
+                        };
+                        const b = ring(p0, bx, by), t = ring(p1, tx, ty);
+                        const quads = [
+                          [b[0], b[3], b[2], b[1]],
+                          [t[0], t[1], t[2], t[3]],
+                          [b[0], b[1], t[1], t[0]],
+                          [b[1], b[2], t[2], t[1]],
+                          [b[2], b[3], t[3], t[2]],
+                          [b[3], b[0], t[0], t[3]],
+                        ];
+                        const posArr = new Float32Array(quads.length * 6 * 3);
+                        let k = 0;
+                        for (const q of quads) {
+                          for (const v of [q[0], q[1], q[2], q[0], q[2], q[3]]) {
+                            posArr[k++] = v[0]; posArr[k++] = v[1]; posArr[k++] = v[2];
+                          }
+                        }
+                        const geo = new THREE.BufferGeometry();
+                        geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+                        geo.computeVertexNormals();
+                        addEqMesh(geo, mtag, { x: 0, y: 0, z: 0 }, null, eq);
+                      }
+                    } else if (p.shape === 'pipe_sweep' && (p.path_points_mm || []).length >= 2) {
+                      buildPipeSweepMesh(p, mtag, eq);
+                    }
+                  };
+                  if (eq.keep_nozzles) {
+                    for (const p of (eq.primitives || [])) {
+                      if (String(p.part_role || '').startsWith('tiein_')) {
+                        renderEqPrimitive(p, eq);
+                      }
+                    }
+                    addEqNozzles(eq);
+                  }
+                  continue;
+                }
+                for (const p of (eq.primitives || [])) {
+                  const mtag = p.material || eq.material;
+                  if (p.shape === 'box' && p.center_mm) {
+                    const geo = new THREE.BoxGeometry(Math.max(8, p.size_x_mm || 100), Math.max(8, p.size_y_mm || 100), Math.max(8, p.size_z_mm || 100));
+                    const eul = new THREE.Euler(0, (p.pitch_deg || 0) * Math.PI / 180, (p.yaw_deg || 0) * Math.PI / 180, 'ZYX');
+                    const q = new THREE.Quaternion().setFromEuler(eul);
+                    addEqMesh(geo, mtag, { x: p.center_mm.x_mm, y: p.center_mm.y_mm, z: p.center_mm.z_mm }, q, eq);
+                  } else if ((p.shape === 'cylinder' || p.shape === 'frustum') && p.start_mm && p.end_mm) {
+                    const vec = new THREE.Vector3(p.end_mm.x_mm - p.start_mm.x_mm, p.end_mm.y_mm - p.start_mm.y_mm, p.end_mm.z_mm - p.start_mm.z_mm);
+                    const len = vec.length();
+                    if (len < 6) continue;
+                    const r0 = Math.max(6, p.radius_mm || 50);
+                    const r1 = Math.max(6, p.radius_end_mm ?? r0);
+                    const geo = new THREE.CylinderGeometry(r1, r0, len, 20);
+                    const q = new THREE.Quaternion().setFromUnitVectors(upY, vec.normalize());
+                    addEqMesh(geo, mtag, {
+                      x: 0.5 * (p.start_mm.x_mm + p.end_mm.x_mm),
+                      y: 0.5 * (p.start_mm.y_mm + p.end_mm.y_mm),
+                      z: 0.5 * (p.start_mm.z_mm + p.end_mm.z_mm),
+                    }, q, eq);
+                  } else if (p.shape === 'dome' && p.center_mm) {
+                    const r = Math.max(10, p.radius_mm || 100);
+                    const h = Math.max(10, p.height_mm || 100);
+                    const geo = new THREE.SphereGeometry(r, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+                    geo.scale(1, h / r, 1);
+                    const q = new THREE.Quaternion().setFromUnitVectors(upY, new THREE.Vector3(0, 0, (p.axis_z ?? 1) >= 0 ? 1 : -1));
+                    addEqMesh(geo, mtag, { x: p.center_mm.x_mm, y: p.center_mm.y_mm, z: p.center_mm.z_mm }, q, eq);
+                  } else if (p.shape === 'prism_extrusion' && (p.base_points_mm || []).length >= 3) {
+                    const shp = new THREE.Shape();
+                    p.base_points_mm.forEach((pt, idx) => idx === 0 ? shp.moveTo(pt.x_mm, pt.y_mm) : shp.lineTo(pt.x_mm, pt.y_mm));
+                    shp.closePath();
+                    const h = Math.max(40, (p.z_top_mm ?? 100) - (p.z_bottom_mm ?? 0));
+                    const geo = new THREE.ExtrudeGeometry(shp, { depth: h, bevelEnabled: false });
+                    addEqMesh(geo, mtag, { x: 0, y: 0, z: p.z_bottom_mm ?? 0 }, null, eq);
+                  } else if (p.shape === 'rect_frustum' && p.start_mm && p.end_mm) {
+                    let p0 = p.start_mm, p1 = p.end_mm;
+                    let bx = Math.max(25, p.size_x_mm || 100), by = Math.max(25, p.size_y_mm || 100);
+                    let tx = Math.max(25, p.top_size_x_mm ?? bx), ty = Math.max(25, p.top_size_y_mm ?? by);
+                    if (p1.z_mm < p0.z_mm) {
+                      [p0, p1] = [p1, p0];
+                      [bx, tx] = [tx, bx];
+                      [by, ty] = [ty, by];
+                    }
+                    if (p1.z_mm - p0.z_mm >= 10) {
+                      const yaw = (p.yaw_deg || 0) * Math.PI / 180;
+                      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+                      const ring = (c, sx, sy) => {
+                        const hx = 0.5 * sx, hy = 0.5 * sy;
+                        return [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]].map(([lx, ly]) => [
+                          c.x_mm + lx * cyw - ly * syw,
+                          c.y_mm + lx * syw + ly * cyw,
+                          c.z_mm,
+                        ]);
+                      };
+                      const b = ring(p0, bx, by), t = ring(p1, tx, ty);
+                      const quads = [
+                        [b[0], b[3], b[2], b[1]],
+                        [t[0], t[1], t[2], t[3]],
+                        [b[0], b[1], t[1], t[0]],
+                        [b[1], b[2], t[2], t[1]],
+                        [b[2], b[3], t[3], t[2]],
+                        [b[3], b[0], t[0], t[3]],
+                      ];
+                      const posArr = new Float32Array(quads.length * 6 * 3);
+                      let k = 0;
+                      for (const q of quads) {
+                        for (const v of [q[0], q[1], q[2], q[0], q[2], q[3]]) {
+                          posArr[k++] = v[0]; posArr[k++] = v[1]; posArr[k++] = v[2];
+                        }
+                      }
+                      const geo = new THREE.BufferGeometry();
+                      geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+                      geo.computeVertexNormals();
+                      addEqMesh(geo, mtag, { x: 0, y: 0, z: 0 }, null, eq);
+                    }
+                  } else if (p.shape === 'pipe_sweep' && (p.path_points_mm || []).length >= 2) {
+                    const rawPts = p.path_points_mm.map(pt => new THREE.Vector3(pt.x_mm, pt.y_mm, pt.z_mm));
+                    const pts = [rawPts[0]];
+                    for (let i = 1; i < rawPts.length; i++) {
+                      if (rawPts[i].distanceTo(pts[pts.length - 1]) >= 4) pts.push(rawPts[i]);
+                    }
+                    if (pts.length >= 2) {
+                      const rad = Math.max(6, p.radius_mm || 40);
+                      const bendR = Math.max(rad * 1.15, p.bend_radius_mm || rad * 2.8);
+                      const curvePath = new THREE.CurvePath();
+                      let curStart = pts[0];
+                      for (let i = 1; i < pts.length - 1; i++) {
+                        const pa = pts[i - 1], pb = pts[i], pc = pts[i + 1];
+                        const la = pa.distanceTo(pb), lc = pb.distanceTo(pc);
+                        const rb = Math.min(bendR, 0.42 * la, 0.42 * lc);
+                        const da = new THREE.Vector3().subVectors(pa, pb).normalize();
+                        const dc = new THREE.Vector3().subVectors(pc, pb).normalize();
+                        if (rb < 4 || Math.abs(da.dot(dc)) > 0.998) {
+                          if (curStart.distanceTo(pb) >= 2) curvePath.add(new THREE.LineCurve3(curStart, pb));
+                          curStart = pb;
+                        } else {
+                          const pin = pb.clone().addScaledVector(da, rb);
+                          const pout = pb.clone().addScaledVector(dc, rb);
+                          if (curStart.distanceTo(pin) >= 2) curvePath.add(new THREE.LineCurve3(curStart, pin));
+                          curvePath.add(new THREE.QuadraticBezierCurve3(pin, pb, pout));
+                          curStart = pout;
+                        }
+                      }
+                      const lastPt = pts[pts.length - 1];
+                      if (curStart.distanceTo(lastPt) >= 2) curvePath.add(new THREE.LineCurve3(curStart, lastPt));
+                      if (curvePath.curves.length > 0) {
+                        const segs = Math.min(48, Math.max(12, curvePath.curves.length * 8));
+                        addEqMesh(new THREE.TubeGeometry(curvePath, segs, rad, 14, false), mtag, { x: 0, y: 0, z: 0 }, null, eq);
+                      }
+                    }
+                  }
+                }
+                for (const noz of (eq.nozzles || [])) {
+                  const dvec = new THREE.Vector3(noz.direction[0], noz.direction[1], noz.direction[2]);
+                  if (dvec.length() < 1e-4) continue;
+                  dvec.normalize();
+                  const len = Math.max(40, noz.length_mm || 180);
+                  const rP = Math.max(15, noz.dn_mm * 0.5);
+                  const rF = rP + Math.max(25, noz.dn_mm * 0.22);
+                  const q = new THREE.Quaternion().setFromUnitVectors(upY, dvec);
+                  const px = noz.position_mm.x_mm, py = noz.position_mm.y_mm, pz = noz.position_mm.z_mm;
+                  addEqMesh(new THREE.CylinderGeometry(rP, rP, len, 16), eq.material, {
+                    x: px - 0.5 * len * dvec.x,
+                    y: py - 0.5 * len * dvec.y,
+                    z: pz - 0.5 * len * dvec.z,
+                  }, q, eq);
+                  addEqMesh(new THREE.CylinderGeometry(rF, rF, 24, 16), 'EQUIP_FLANGE', {
+                    x: px - 12 * dvec.x,
+                    y: py - 12 * dvec.y,
+                    z: pz - 12 * dvec.z,
+                  }, q, eq);
+                  if (noz.dn_mm >= 50) {
+                    const rRF = rP + Math.max(6, (rF - rP) * 0.42);
+                    addEqMesh(new THREE.CylinderGeometry(rRF, rRF, 6, 16), 'EQUIP_FLANGE', {
+                      x: px + 2 * dvec.x,
+                      y: py + 2 * dvec.y,
+                      z: pz + 2 * dvec.z,
+                    }, q, eq);
+                    const refUp = Math.abs(dvec.z) < 0.95 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+                    const uVec = new THREE.Vector3().crossVectors(dvec, refUp).normalize();
+                    const vVec = new THREE.Vector3().crossVectors(dvec, uVec).normalize();
+                    const rBolt = 0.5 * (rP + rF) + 4;
+                    const boltR = Math.max(6, Math.min(14, noz.dn_mm * 0.045));
+                    const boltGeo = new THREE.CylinderGeometry(boltR, boltR, 42, 6);
+                    for (let bi = 0; bi < 8; bi++) {
+                      const ang = (bi * Math.PI) / 4;
+                      const ca = Math.cos(ang), sa = Math.sin(ang);
+                      const bx = px - 14 * dvec.x + rBolt * (ca * uVec.x + sa * vVec.x);
+                      const by = py - 14 * dvec.y + rBolt * (ca * uVec.y + sa * vVec.y);
+                      const bz = pz - 14 * dvec.z + rBolt * (ca * uVec.z + sa * vVec.z);
+                      addEqMesh(boltGeo, 'EQUIP_BOLT', { x: bx, y: by, z: bz }, q, eq);
+                    }
+                  }
+                }
+              }
+            }
+
+            renderNwdMeshes();
+
+            if (resetCamera && navMode.value === 'orbit') {
+              if (viewModes.value.internalsOnly) {
+                controls.target.set(49695, 42000, 42000);
+                camera.position.set(96000, -15000, 56000);
+              } else {
+                const maxElev = Math.max(15000, ...((model.value.levels || []).map(l => l.elevation_mm)));
+                controls.target.set(50000, 35000, maxElev * 0.35);
+                camera.position.set(145000, -105000, maxElev * 0.75 + 25000);
+              }
+              controls.update();
+            }
+          }
+
+          function renderNwdMeshes() {
+            if (!THREE || !scene || !nwdMeta.value || !nwdMeta.value.available || !nwdBinBuf) return;
+            const meta = nwdMeta.value;
+            const matCache = new Map();
+            for (const b of (meta.batches || [])) {
+              const isEquip = b.category === 'equipment';
+              if (isEquip && !layers.value.nwdEquip) continue;
+              if (!isEquip && !layers.value.nwdPiping) continue;
+              if (viewModes.value.pitOnly && (b.bbox_mm?.[2] ?? 0) > 1200) continue;
+              const posArr = new Float32Array(nwdBinBuf, b.v_offset_floats * 4, b.v_count * 3);
+              const idxArr = new Uint16Array(nwdBinBuf, meta.idx_byte_offset + b.i_offset_u16 * 2, b.i_count);
+              const geo = new THREE.BufferGeometry();
+              geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+              geo.setIndex(new THREE.BufferAttribute(idxArr, 1));
+              geo.computeVertexNormals();
+              let mat = matCache.get(b.color_hex);
+              if (!mat) {
+                mat = new THREE.MeshStandardMaterial({
+                  color: b.color_hex || '#cbd5e1',
+                  roughness: 0.42,
+                  metalness: 0.35,
+                  side: THREE.DoubleSide,
+                });
+                matCache.set(b.color_hex, mat);
+              }
+              const mesh = new THREE.Mesh(geo, mat);
+              mesh.userData.item = {
+                kind: isEquip ? 'nwd_equip' : 'nwd_pipe',
+                code: b.layer,
+                raw: {
+                  source: meta.source_file,
+                  layer: b.layer,
+                  category: b.category,
+                  color: b.color_hex,
+                  fragments: b.frag_count,
+                  triangles: Math.round(b.i_count / 3),
+                  bbox_mm: b.bbox_mm,
+                },
+              };
+              scene.add(mesh);
+              pickMeshes.push(mesh);
+            }
+          }
+
+          async function loadProject(key) {
+            if (!key) return;
+            nwdMeta.value = null;
+            nwdBinBuf = null;
+            const [m, s, nm] = await Promise.all([
+              api(`/api/projects/${key}/model`),
+              api(`/api/projects/${key}/summary`),
+              api(`/api/projects/${key}/nwd_piping_meta`).catch(() => ({ available: false, batches: [] })),
+            ]);
+            model.value = m;
+            summary.value = s;
+            nwdMeta.value = nm;
+            selectedItem.value = null;
+            renderScene(true);
+            if (nm && nm.available && (nm.batches || []).length > 0) {
+              const resp = await fetch(`/api/projects/${key}/nwd_piping_bin`);
+              if (resp.ok) {
+                nwdBinBuf = await resp.arrayBuffer();
+                if (selectedKey.value === key) renderScene(false);
+              }
+            }
+          }
+          async function focusRevit3D() { await api('/api/revit/activate_3d_view', { method: 'POST' }); }
+          async function exportIfc() {
+            const path = `C:\\Users\\Administrator\\Desktop\\云天化bim\\bim-ai-studio\\output\\${selectedKey.value}\\workbench_export.ifc`;
+            const res = await api('/api/revit/export_ifc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ output_ifc_path: path, ifc_version: 'IFC4' }) });
+            alert(`IFC4 已导出: ${res.file_path} (${res.file_size_bytes} bytes)`);
+          }
+          onMounted(async () => {
+            projects.value = await api('/api/projects');
+            revitHealth.value = await api('/api/revit/health');
+            const pref = projects.value.find(p => p.key.includes('master')) || projects.value[0];
+            if (pref) { selectedKey.value = pref.key; await loadProject(pref.key); }
+          });
+          return { projects, selectedKey, currentProject, counts, model, summary, nwdMeta, revitHealth, tab, selectedItem, unconfirmedList, crossList, crossConflictCodes, highlightConflicts, colorMode, legendItems, mepLegendItems, setColorMode, layers, viewModes, layerLabels, navMode, walkSpeedMps, pointerLocked, hudCoord, clipEnabled, clipZM, presets, canvasHost, loadProject, renderScene, setNavMode, togglePointerLock, teleportTo, applyClipping, setQuickClip, focusRevit3D, exportIfc };
+        },
+      }).mount('#app');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RevitBridgeRpcV1",
+  "type": "object",
+  "properties": {
+    "apply_batch_request": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "run_id",
+        "levels",
+        "grids",
+        "columns",
+        "beams"
+      ],
+      "properties": {
+        "project_id": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "atomic": {
+          "type": "boolean"
+        },
+        "levels": {
+          "type": "array"
+        },
+        "grids": {
+          "type": "array"
+        },
+        "columns": {
+          "type": "array"
+        },
+        "beams": {
+          "type": "array"
+        }
+      }
+    },
+    "save_document_request": {
+      "type": "object",
+      "required": [
+        "file_path"
+      ],
+      "properties": {
+        "file_path": {
+          "type": "string"
+        },
+        "overwrite": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
