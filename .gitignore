@@ -24,8 +24,10 @@ revit-engine/**/bin/
 revit-engine/**/obj/
 .vs/
 
-# Local machine path binding & sync state cache
+# Local machine path binding, generated MCP config, auto-downloaded tools & sync state cache
 platform_root.json
+mcp_config.json
+tools/maiyulao-cad/
 .sync_state*.json
 *.log
 *.tmp

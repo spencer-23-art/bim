@@ -9,8 +9,9 @@
 1. **只看平面图不看剖面图，靠猜定标高和朝向**
    - 教训：`L10127` 仅凭平面推测朝向弄反 90° 导致溜槽穿筒体 `5557mm`；`CHUTE_M10117_L10125` 误把从转鼓中心引出的 `1500mm` 尺寸叠在 `EL12.500` 以下导致斜段低 `1m` 切进 `M10118B`。
    - **硬规则**：任何设备标高、朝向、溜槽折点必须拿「对应剖面图 + 平面图」联合换算坐标，严禁凭直觉估算。
-2. **用 `ezdxf.readfile` 读百兆级工艺总图 DXF 触发 `MemoryError`**
-   - **硬规则**：凡 DXF `> 50MB`，严禁 `ezdxf.readfile()`，必须调用 `chem-bim-cad-intake/scripts/stream_dxf_inspect.py` 流式行扫描。
+2. **用 `ezdxf.readfile` 读百兆级工艺总图 DXF 触发 `MemoryError`，或盲目依赖单引擎遇到嵌套块炸弹卡死**
+   - 教训：`maiyulao-cad` 可免 AutoCAD 秒级直读建筑/结构/设备 DWG，但面对含异常 `MINSERT`/嵌套块的 32MB 工艺总图（展开实体数溢至 `u64::MAX`）会报 `RESOURCE_LIMIT / ExpansionBudgetExceeded`。
+   - **硬规则**：统一走 `chem-bim-cad-intake/scripts/smart_cad_intake.py` 双引擎调度（Tier 1 `maiyulao-cad` 优先，遇 `RESOURCE_LIMIT` 自动回退 Tier 2 `stream_dxf_inspect.py` 流式扫描），严禁对 `> 50MB` DXF 调用 `ezdxf.readfile()`。
 3. **忽略工艺图里的绿色线（`col=3`）自制铁皮斗/溜槽**
    - 教训：只建了设备表里的标准化设备，漏掉设备之间大量非标绿色自制铁皮斗、三通分料器、缓冲仓与插板阀。
    - **硬规则**：必须专门按颜色代码 `62=3`（绿色）流式过滤并裁剪出全套工艺剖面绿色连接件，一张表销号建齐。

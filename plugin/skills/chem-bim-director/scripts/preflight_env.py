@@ -7,6 +7,7 @@ import json
 import os
 import platform
 import shutil
+import subprocess
 import sys
 import urllib.request
 from pathlib import Path
@@ -31,7 +32,26 @@ def _load_platform_config() -> dict:
         "rfa_library": str(repo_root / "rfa-library"),
         "cq_python": str(repo_root / ".venv-cq" / "Scripts" / "python.exe"),
         "main_python": sys.executable,
+        "maiyulao_cad_exe": str(repo_root / "tools" / "maiyulao-cad" / "maiyulao-cad.exe"),
     }
+
+
+def _check_maiyulao(exe_path: Path) -> dict:
+    if not exe_path.is_file():
+        return {"ready": False, "path": str(exe_path), "version": None}
+    try:
+        proc = subprocess.run(
+            [str(exe_path), "--version"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=10,
+        )
+        ver = (proc.stdout or proc.stderr or "").strip()
+        return {"ready": proc.returncode == 0, "path": str(exe_path), "version": ver}
+    except Exception as exc:
+        return {"ready": False, "path": str(exe_path), "error": str(exc)}
 
 
 def _http_get(url: str, timeout: float = 3.0) -> tuple[bool, str]:
@@ -67,6 +87,13 @@ def main() -> None:
     engine_src = Path(cfg.get("engine_src") or (repo_root / "engine" / "src"))
     rfa_dir = Path(cfg.get("rfa_library") or (repo_root / "rfa-library"))
     cq_py = Path(cfg.get("cq_python") or (repo_root / ".venv-cq" / "Scripts" / "python.exe"))
+    maiyulao_exe = Path(
+        os.environ.get("BIM_AI_MAIYULAO_EXE")
+        or cfg.get("maiyulao_cad_exe")
+        or (repo_root / "tools" / "maiyulao-cad" / "maiyulao-cad.exe")
+    )
+    maiyulao_info = _check_maiyulao(maiyulao_exe)
+    mcp_cfg_exists = (_find_plugin_root() / "mcp_config.json").is_file()
 
     rfa_files = [p for p in rfa_dir.rglob("*.rfa") if not p.name.lower().endswith(".0001.rfa")] if rfa_dir.exists() else []
 
@@ -103,10 +130,14 @@ def main() -> None:
             "rfa_count": len(rfa_files),
             "git_available": shutil.which("git") is not None,
         },
-        "cad_converters": {
-            "accoreconsole": acad_found,
-            "oda_converter": oda_found,
-            "ready": bool(acad_found or oda_found),
+        "cad_readers": {
+            "tier1_maiyulao_cad": {**maiyulao_info, "mcp_config_registered": mcp_cfg_exists},
+            "tier2_fallback_converters": {
+                "accoreconsole": acad_found,
+                "oda_converter": oda_found,
+                "ready": bool(acad_found or oda_found),
+            },
+            "dual_engine_ready": bool(maiyulao_info.get("ready") and (acad_found or oda_found)),
         },
         "revit_2027": {
             "addin_manifest_exists": addin_file.exists(),

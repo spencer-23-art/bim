@@ -16,7 +16,7 @@ description: 化工与造粒塔全专业 BIM 建模总控入口与路由调度�
 
 ## 二、开机第一件事：环境与图纸体检
 
-1. 运行体检脚本确认双 Python 环境、Revit 2027 桥接、ODA/AutoCAD、91 族库、Navisworks ODIS 注册表状态：
+1. 运行体检脚本确认双 Python 环境、内置 `maiyulao-cad` 读图引擎、Revit 2027 桥接、可选 AutoCAD/ODA 兜底、91 族库、Navisworks ODIS 注册表状态：
    ```powershell
    python "<plugin>/skills/chem-bim-director/scripts/preflight_env.py" --workspace "<项目目录>"
    ```
@@ -31,7 +31,7 @@ description: 化工与造粒塔全专业 BIM 建模总控入口与路由调度�
 
 | 阶段 | 触发条件 / 任务 | 调用子 Skill | 核心产物与验证指标 |
 | :--- | :--- | :--- | :--- |
-| **Step 1** | DWG 转 DXF、大 DXF 解析、NWD 管道提取、坐标对齐 | `chem-bim-cad-intake` | DXF 流式索引、平面/剖面暗底切片、NWD 世界坐标差 `< 2mm` |
+| **Step 1** | 双引擎直读 DWG（`maiyulao-cad` 拆图框/AEC审图/Diff + 大 DXF 流式兜底）、NWD 提取对齐 | `chem-bim-cad-intake` | 分图框 JPG、AEC 轴网门窗清单、绿色铁皮斗表、NWD 世界坐标差 `< 2mm` |
 | **Step 2** | 造粒塔（圆+方+收料盘+外走道+涂装）、投料地坑、混凝土框架 | `chem-bim-civil-tower` | 壁厚下厚上薄、层数+半层准确、楼梯无悬空/反向、洞口留空 |
 | **Step 3** | 钢结构厂房、门窗、围护瓦、室内天沟落水管、真实配色 | `chem-bim-steel-plant` | 柱间撑/系杆/隅撑/檩条齐全、`connections=0`、斜面瓦为 Roof、全真实材质 |
 | **Step 4** | 化工设备选型、91 族库复用、CadQuery BRep 建模、导出 RFA | `chem-bim-equipment-cq` | `all_valid=True`、3类基础不混用、无旧 `pipe_sweep` 浮件、RFA 无备份残留 |

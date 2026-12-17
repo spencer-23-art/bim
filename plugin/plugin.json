@@ -1,8 +1,8 @@
 {
   "name": "chemical-plant-bim",
   "displayName": "化工与造粒塔全专业 BIM 建模套件",
-  "version": "1.0.0",
-  "description": "面向化工厂与高塔复合肥造粒塔项目的全专业 CAD 识图、CadQuery BRep 精细设备/溜槽建模、150mm 稠密碰撞清零与 Revit 2027/Navisworks 原生交付工作流套件（含 91 套可复用化工设备族）。",
+  "version": "1.1.0",
+  "description": "面向化工厂与高塔复合肥造粒塔项目的全专业双引擎 CAD 识图（本地优先调用/缺省自动下载 maiyulao-cad 原生 DWG/MCP 引擎 + 200MB 流式 DXF 回退）、CadQuery BRep 精细设备/溜槽建模、150mm 稠密碰撞清零与 Revit 2027/Navisworks 原生交付工作流套件（含 91 套可复用化工设备族）。",
   "author": {
     "name": "spencer-23-art",
     "url": "https://github.com/spencer-23-art/bim"

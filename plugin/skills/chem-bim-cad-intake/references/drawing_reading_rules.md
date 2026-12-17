@@ -1,6 +1,10 @@
 # 化工施工图防漏认、防误认全专业核对规范
 
-总结云天化项目从零到定稿反复被纠偏的**图纸识别盲区**。下次接到新图纸，**必须先把以下 6 张表全部过一遍并填完实测值**，才能开始输出结构模型 JSON。
+总结云天化项目从零到定稿反复被纠偏的**图纸识别盲区**。配合本插件双引擎读图策略：
+- **Tier 1（`maiyulao-cad` 原生 DWG / MCP `chemical-plant-bim-cad`）**：用于建筑（含 `_t3`）、造粒塔结构、厂房钢结构、地坑、框架、厂家设备详图，秒级完成 `inspect` / `query --regex` / `audit --domain aec --with-axes` / `render --split-frames` / `diff`；
+- **Tier 2（`stream_dxf_inspect.py` + `render_dxf_crops.py`）**：用于触发 `RESOURCE_LIMIT` / `ExpansionBudgetExceeded`（含异常 `MINSERT`/嵌套块炸弹的巨型工艺总图）以及必须按 DXF `col=3`（绿色）精准过滤自制铁皮斗的场景。
+
+下次接到新图纸，**必须先把以下 6 张表全部过一遍并填完实测值**，才能开始输出结构模型 JSON。
 
 ---
 

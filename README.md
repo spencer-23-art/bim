@@ -2,7 +2,7 @@
 
 面向**化工厂与高塔复合肥造粒塔**全专业施工图（CAD DWG/DXF + Navisworks NWD）到 **Revit 2027 原生 BIM 总装**的跨电脑可复用技能与平台底座。
 
-把 157 轮真实工业项目踩坑经验全部固化为 **7 个渐进加载 Antigravity Skill + 全局工程红线 + 通用防坑脚本 + 91 套可复用化工设备 `.rfa` 族库 + Revit 2027 C# 原生桥接插件**。
+把 157 轮真实工业项目踩坑经验全部固化为 **7 个渐进加载 Antigravity Skill + 全局工程红线 + 双引擎 CAD 读图（本地优先/缺省自动下载 `maiyulao-cad` 原生 DWG/MCP + 200MB 流式 DXF 自动回退）+ 91 套可复用化工设备 `.rfa` 族库 + Revit 2027 C# 原生桥接插件**。
 
 ---
 
@@ -12,12 +12,12 @@
 bim/
 ├── bootstrap.ps1                 # 新电脑一键部署（装插件 + 装 Revit Addin + 建双 Python 环境 + 体检）
 ├── requirements-cq.txt           # CadQuery 独立环境依赖（cadquery / trimesh / numpy / pillow）
-├── plugin/                       # Antigravity 全局插件（7个子Skill + 全局红线 + 通用脚本与规范）
-│   ├── plugin.json
+├── plugin/                       # Antigravity 全局插件（7个子Skill + 全局红线 + 自动注册 CAD MCP）
+│   ├── plugin.json               # v1.1.0
 │   ├── rules/AGENTS.md           # 10条常驻工程红线
 │   └── skills/
 │       ├── chem-bim-director/        # Step 0：总控入口、开工5问、3大闸门、42条踩坑黑名单
-│       ├── chem-bim-cad-intake/      # Step 1：200MB+大DXF流式解析、绿色铁皮斗识别、NWD对齐
+│       ├── chem-bim-cad-intake/      # Step 1：双引擎识图（maiyulao-cad直读DWG/拆图框/AEC审图/Diff + 流式DXF绿色铁皮斗兜底）
 │       ├── chem-bim-civil-tower/     # Step 2：造粒塔(圆+方+收料盘+外走道+涂装)+地坑+框架
 │       ├── chem-bim-steel-plant/     # Step 3：门刚全撑檩条、白框透明窗、Roof屋面瓦、室内天沟落水管
 │       ├── chem-bim-equipment-cq/    # Step 4：91族库优先复用 + CadQuery BRep 建模 + RFA入库
@@ -26,6 +26,8 @@ bim/
 ├── engine/                       # 解耦后的通用 Python 建模/校验/Web 工作台引擎（零硬编码路径）
 ├── revit-engine/                 # Revit 2027 C# 桥接插件源码 + prebuilt/2027 预编译包
 └── rfa-library/                  # 12大类共 91 套已验证机械设备 .rfa 标准族库
+# 注：maiyulao-cad.exe 不入库保持仓库轻量化；运行 bootstrap.ps1 或 smart_cad_intake.py 时
+# 优先复用本机已有程序，缺失则自动从 GitHub Releases 下载到 tools/maiyulao-cad/（已 .gitignore）并注册 MCP。
 ```
 
 ---
@@ -34,7 +36,7 @@ bim/
 
 ### 前置外部软件（新电脑自行安装）
 1. **Autodesk Revit 2027**（需其他版本可在 `revit-engine/` 修改目标 API 重编译 DLL）
-2. **AutoCAD**（含 `accoreconsole.exe`）或免费 **ODA File Converter**（用于 DWG→DXF）
+2. **AutoCAD**（含 `accoreconsole.exe`）或免费 **ODA File Converter**（**可选兜底**：建筑/结构/设备 DWG 已由 `maiyulao-cad` 本机直读/缺失自动下载；仅当巨型工艺总图含嵌套块触发 `RESOURCE_LIMIT` 或需按 `col=3` 扫描绿色铁皮斗时自动调用转 DXF）
 3. **Python 3.12+**（推荐顺手装 `uv` 加速建 `.venv-cq`）与 **Git**
 4. **Navisworks Manage 2027**（仅当项目含 `.nwd` 管道合模或需 NWD 交付时安装）
 

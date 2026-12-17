@@ -8,7 +8,7 @@
    - Gate 3：全厂 150mm 稠密三角面非对接碰撞清零 + 6 视角 QA 图确认，再交付最终 `.rvt`。
 4. **跳过低效弯路**：化工设备与自制溜槽**直接采用 CadQuery OpenCASCADE BRep（`.step` + `.glb`）**，严禁使用简模白块或 Blender 三角网格替代。
 5. **严禁自动批量放钢结构节点**：自动猜测连接节点极易飘满天；默认保持 `connections == 0`，仅按实测交点且经用户确认时才逐一放置。
-6. **严禁大 DXF 全量入内存**：超过 50 MB 的施工图 DXF 禁用 `ezdxf.readfile()`（易 `MemoryError`），必须用流式标签行解析脚本提取实体并渲染高清切片核对。
+6. **双引擎读图铁律（严禁大 DXF 全量入内存）**：优先调用 `maiyulao-cad`（MCP `chemical-plant-bim-cad` 或 `smart_cad_intake.py`，本机已有直接复用、本机缺失自动从 GitHub Release 下载）免 AutoCAD 直读 `.dwg`、自动拆图框渲染、AEC 轴网/门窗/标注审图与版本 Diff；一旦遇到含 `MINSERT`/深层嵌套块炸弹触发 `RESOURCE_LIMIT`（如 200MB 工艺总图）或需专项提取 `col=3` 绿色铁皮斗时，无缝切换 Tier 2 流式 DXF 解析（`stream_dxf_inspect.py` + `render_dxf_crops.py`），绝不使用 `ezdxf.readfile()` 读超过 50 MB 的 DXF。
 7. **工艺图绿色自制铁皮斗全量必建**：必须逐一扫描工艺图所有 `col=3`（绿色）实体与所有剖面（如 `A-A`~`N-N`），建立全部自制铁皮斗/三通分料/缓冲仓/插板阀，不得遗漏。
 8. **禁止仅做顶点级碰撞检查**：矩形渐变溜槽顶点只在两端面，中段斜切设备会被漏报；必须执行 `spacing <= 150mm` 稠密三角面采样 + 射线法检验。
 9. **双环境与路径解耦**：
