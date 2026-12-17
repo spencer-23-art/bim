@@ -17,4 +17,4 @@
 | `11_工艺特殊管件与管托` | 2 | `pipe_shoe_j3_800_440` (`TG-10114` 管托), `pipe_shoe_j3_800_340` (`TG-10114a` 管托) | `pipe_connectors.py` |
 | `12_厂房配套构件与标识` | 8 | `plant_gutter_north_h/l`, `plant_gutter_south`, `plant_downspout_dn150_high/low`, `plant_ladder_wt2a_480`, `plant_ladder_wt3c_144`, `tower_logo_yth` | `plant_drainage.py`, `handling_and_special.py`, `tower_signage.py` |
 
-> **复用说明**：遇到同型设备（如新的高塔斗提机高度不同、冷却滚筒长度不同），优先复制对应 `build_*` 调用并传参微调（如长度、倾斜角、`tire_fracs`、`gear_frac`、`yaw`、`mirror_x`），严禁把参数写死在原型内部无法配置。
+> **跨项目复用铁律（只认中文名+类型，不认旧位号）**：表里文件名开头的 `C10101` / `M10116` / `L10115` 仅是原型来源编号，**新项目位号全变也完全不受影响**。统一运行 `scripts/match_equipment_library.py` 按中文设备名称与同义词（如“转筒冷却机 → 冷却滚筒”、“脉冲除尘器 → 布袋除尘器”、“高塔斗提 → 斗式提升机”）自动匹配原型；遇到尺寸不同的同型设备（如滚筒长度、斗提高度、刮板悬挑不同），直接调对应 CadQuery 模块传参生成新尺寸 BRep，严禁把旧尺寸/旧位号写死。

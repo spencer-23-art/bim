@@ -14,8 +14,8 @@ description: 化工施工图双引擎 CAD 识图（优先本地调用/缺省自�
 - `bootstrap.ps1` 与 `smart_cad_intake.py` 均遵循**本地优先探测**（`BIM_AI_MAIYULAO_EXE` → `platform_root.json` → `tools/maiyulao-cad/` → `PATH` → 常见桌面/下载目录）；本机未找到时自动从 `daugf2527/maiyulao-cad` GitHub Releases 拉取官方 Windows 压缩包解压至本地 `tools/maiyulao-cad/`（不入 Git）并直接调用。
 - 可通过本插件自动注册的 MCP 服务 `chemical-plant-bim-cad` 直接调用，或运行统一封装脚本 `smart_cad_intake.py`：
   ```powershell
-  # 1. 图纸体检 + 正则查位号/汉字（遇 RESOURCE_LIMIT 自动切 Tier 2）
-  python "<plugin>/skills/chem-bim-cad-intake/scripts/smart_cad_intake.py" inspect "<drawing.dwg>" --tags-regex "(L|M|V|W|R|T|D|E|C|P|A)\d{5}" --out "<cache/inspect.json>"
+  # 1. 图纸体检 + 通用位号正则检索（兼容各设计院 P-101A/DR-201/M10116 等编号，遇 RESOURCE_LIMIT 自动切 Tier 2）
+  python "<plugin>/skills/chem-bim-cad-intake/scripts/smart_cad_intake.py" inspect "<drawing.dwg>" --tags-regex "\b[A-Z]{1,3}[-_]?\d{3,5}[A-Z]?\b" --out "<cache/inspect.json>"
   # 2. AEC 专项审图（轴网、全部标注异常、门窗表、手绘引线归属）
   python "<plugin>/skills/chem-bim-cad-intake/scripts/smart_cad_intake.py" audit-aec "<arch_or_struct.dwg>" --out "<cache/aec_audit.json>"
   # 3. 按真实图框自动拆分整张施工图为逐张高清暗底 JPG（以图核图）
@@ -28,8 +28,8 @@ description: 化工施工图双引擎 CAD 识图（优先本地调用/缺省自�
 - **触发条件**：① `maiyulao-cad` 遇到含异常嵌套块/`MINSERT` 的巨型工艺总图（如 32MB DWG / 216MB DXF）报 `RESOURCE_LIMIT` / `ExpansionBudgetExceeded`；② 需要按 DXF 颜色代码 **`62=3`（绿色）** 全量扫描自制铁皮斗/溜槽。
 - `smart_cad_intake.py` 检测到 `RESOURCE_LIMIT` 会自动调用 `bim_ai_studio.cad.converter.convert_dwg_to_dxf`（优先 `accoreconsole.exe`，无 AutoCAD 自动回退 `ODAFileConverter.exe`）并无缝切至 `stream_dxf_inspect.py`（也可传 `--force-tier2` 或 `--dxf-fallback <已转好的.dxf>`）：
   ```powershell
-  # 流式提取 200MB+ 工艺 DXF 全部设备位号、剖面坐标与 col=3 绿色铁皮斗图层
-  python "<plugin>/skills/chem-bim-cad-intake/scripts/stream_dxf_inspect.py" "<process.dxf>" --tags-regex "(L|M|V|W|R|T|D|E|C|P|A)\d{5}" --out "<cache/dxf_index.json>"
+  # 流式提取 200MB+ 工艺 DXF 全部设备位号（默认通用正则，支持 --tags-regex 自定义）、剖面坐标与 col=3 绿色铁皮斗图层
+  python "<plugin>/skills/chem-bim-cad-intake/scripts/stream_dxf_inspect.py" "<process.dxf>" --out "<cache/dxf_index.json>"
   # 按位号或 bbox 精切暗底高亮绿色剖面 PNG，再用 read_file 肉眼复核
   python "<plugin>/skills/chem-bim-cad-intake/scripts/render_dxf_crops.py" "<process.dxf>" --tag "L10126" --pad 15000 --highlight-green --out "<cache/crop_L10126.png>"
   ```

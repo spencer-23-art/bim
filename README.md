@@ -13,15 +13,15 @@ bim/
 ├── bootstrap.ps1                 # 新电脑一键部署（装插件 + 装 Revit Addin + 建双 Python 环境 + 体检）
 ├── requirements-cq.txt           # CadQuery 独立环境依赖（cadquery / trimesh / numpy / pillow）
 ├── plugin/                       # Antigravity 全局插件（7个子Skill + 全局红线 + 自动注册 CAD MCP）
-│   ├── plugin.json               # v1.1.0
-│   ├── rules/AGENTS.md           # 10条常驻工程红线
+│   ├── plugin.json               # v1.2.0
+│   ├── rules/AGENTS.md           # 10条常驻工程红线（含按中文名匹配族库 + 非标铁皮斗现算现建）
 │   └── skills/
 │       ├── chem-bim-director/        # Step 0：总控入口、开工5问、3大闸门、42条踩坑黑名单
-│       ├── chem-bim-cad-intake/      # Step 1：双引擎识图（maiyulao-cad直读DWG/拆图框/AEC审图/Diff + 流式DXF绿色铁皮斗兜底）
+│       ├── chem-bim-cad-intake/      # Step 1：双引擎识图（maiyulao-cad直读DWG/拆图框/AEC审图/Diff + 通用位号流式DXF兜底）
 │       ├── chem-bim-civil-tower/     # Step 2：造粒塔(圆+方+收料盘+外走道+涂装)+地坑+框架
 │       ├── chem-bim-steel-plant/     # Step 3：门刚全撑檩条、白框透明窗、Roof屋面瓦、室内天沟落水管
-│       ├── chem-bim-equipment-cq/    # Step 4：91族库优先复用 + CadQuery BRep 建模 + RFA入库
-│       ├── chem-bim-chutes-tieins/   # Step 5：绿色自制铁皮斗、单法兰校准、150mm稠密碰撞清零
+│       ├── chem-bim-equipment-cq/    # Step 4：按中文设备名脱离位号匹配 91 族库 + CadQuery BRep 建模 + RFA入库
+│       ├── chem-bim-chutes-tieins/   # Step 5：JSON数据驱动非标铁皮斗通用编译器、单法兰校准、150mm稠密碰撞清零
 │       └── chem-bim-revit-delivery/  # Step 6：STEP SHA256防跳过同步、5专业视图、Web 8088、Navisworks ODIS自检
 ├── engine/                       # 解耦后的通用 Python 建模/校验/Web 工作台引擎（零硬编码路径）
 ├── revit-engine/                 # Revit 2027 C# 桥接插件源码 + prebuilt/2027 预编译包

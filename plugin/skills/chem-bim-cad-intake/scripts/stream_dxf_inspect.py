@@ -135,7 +135,7 @@ def inspect_dxf_stream(dxf_path: Path, tags_regex: str) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Streaming DXF inspector (zero MemoryError on 200MB+ DXF).")
     parser.add_argument("dxf", type=Path, help="Input ASCII DXF file")
-    parser.add_argument("--tags-regex", default=r"\b[A-Z]\d{4,5}[A-Z]?\b", help="Regex for equipment tags")
+    parser.add_argument("--tags-regex", default=r"\b[A-Z]{1,3}[-_]?\d{3,5}[A-Z]?\b", help="Universal regex for equipment tags (e.g. P-101A, DR-201, M10116)")
     parser.add_argument("--out", type=Path, default=None, help="Optional JSON output path")
     args = parser.parse_args()
 

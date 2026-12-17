@@ -9,12 +9,17 @@ description: 化工工艺图绿色自制铁皮斗/溜槽/三通分料/缓冲仓 
 
 ## 一、标准作业流程
 
-### 1. 工艺图绿色连接件（`col=3`）全量拉网建表
-- 先用 `chem-bim-cad-intake/scripts/stream_dxf_inspect.py` 与 `render_dxf_crops.py` 遍历工艺总图全部剖面（如 `A-A`~`N-N`），登记**所有绿色自制非标件**：
+### 1. 工艺图绿色连接件（`col=3`）100% 按新图现算现建（数据驱动通用编译器）
+- **铁律**：非标铁皮斗/溜槽每个项目都完全不同，**绝不复用旧项目 `process_chutes.py` 里的写死坐标**！
+- 先用 `chem-bim-cad-intake/scripts/stream_dxf_inspect.py` 与 `render_dxf_crops.py` 遍历新项目工艺总图全部剖面，登记**所有绿色自制非标件**：
   - 上下料斜溜槽、穿楼板矩形溜槽（配穿板防漏套环 `slab_zs`）；
-  - 斗提机顶头罩、刮板/皮带头尾受料罩、成品仓顶导料罩；
-  - 筛下大漏斗（配中间加强筋 `stiffener_segs`）、三通分料箱 + 电动执行器、缓冲仓 + 手动/气动插板阀。
-- 严格遵循 [chutes_and_tieins_sop.md](references/chutes_and_tieins_sop.md) 中的剖面坐标换算方法，在 `process_chutes.py` 模式下用 CadQuery BRep 导出 `.step` + `.glb`，并验证每个部件 `all_valid=True, solid_count>0`。
+  - 斗提机顶头罩/受料罩（`head_hoods`）、顶部带钢格栅的下料漏斗（`top_gratings`）；
+  - 筛下大漏斗（配中间加强筋 `stiffener_segs`）、三通分料箱 + 电动执行器（`diverter_valves`）、缓冲仓 + 手动/气动插板阀（`slide_gates`）。
+- 严格遵循 [chutes_and_tieins_sop.md](references/chutes_and_tieins_sop.md) 的剖面坐标换算方法，把新项目实测折点坐标写成声明式 `<project>/chutes_spec.json`（用 `--print-schema` 查看字段格式），再在 `.venv-cq` 下运行**项目无关通用编译器**：
+  ```powershell
+  "<repo>/.venv-cq/Scripts/python.exe" "<plugin>/skills/chem-bim-chutes-tieins/scripts/build_custom_chutes.py" --spec "<project/chutes_spec.json>" --out-dir "<output/cadquery_parts/_masters>"
+  ```
+- 一键导出全套非标溜槽多材质 OpenCASCADE `.step` + `.glb` + manifest，并自动校验 `all_valid=True`。
 
 ### 2. NWD 管道接口单法兰法向校准
 - 运行 `recalibrate_brep_tieins_and_chutes(raw, cq_dir)` 与 `validate_structural_model(model)`：
@@ -26,7 +31,7 @@ description: 化工工艺图绿色自制铁皮斗/溜槽/三通分料/缓冲仓 
   ```powershell
   "<repo>/.venv-cq/Scripts/python.exe" "<plugin>/skills/chem-bim-chutes-tieins/scripts/dense_clash_audit.py" `
     --structural-json "<output/master_v1.structural.json>" `
-    --targets "CHUTE_*,L10126,L10127" `
+    --targets "CHUTE_*,<关键输送机位号>" `
     --spacing 150
   ```
 - 对穿隔墙、穿楼板洞口的输送机/溜槽，附加 `--opening-check` JSON 文件核验截面边界严格落入洞口区间内并留正余量。

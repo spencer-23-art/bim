@@ -9,15 +9,19 @@ description: 化工厂标准与非标设备 CadQuery OpenCASCADE BRep 精细建�
 
 ## 一、三步走标准流程
 
-1. **先查 91 族库（Gate 2 三清单）**：
-   - 对照 [equipment_catalog_index.md](references/equipment_catalog_index.md) 匹配项目设备：
-     - **直接复用**：位号外形/尺寸一致，直接加载 `rfa-library/` 与对应 CadQuery builder 参数化微调尺寸；
-     - **有厂家详图需新画/重画**：从详图 DWG 提取总长、筒径、轮带/齿轮位置、法兰高程、平台爬梯，按 `engine/src/bim_ai_studio/cadquery_models/` 既有模块化风格新增 builder；
-     - **无详图设备**：向用户列出清单，经网搜参考图与尺寸确认后再画，禁止闭眼乱凑。
+1. **按中文设备名 + 工艺类型查 91 族库（彻底脱离旧位号，出 Gate 2 三清单）**：
+   - 新项目设备位号必然变化（如 `DR-101`、`P-201A`、`M30205`），**严禁按位号硬匹配**！直接把新项目设备表的「位号 + 中文设备名称 + 规格尺寸」喂给名称匹配脚本：
+     ```powershell
+     python "<plugin>/skills/chem-bim-equipment-cq/scripts/match_equipment_library.py" --schedule "<project/equipment_schedule.csv>" --out "<cache/gate2_match.json>"
+     ```
+   - 结合 [equipment_catalog_index.md](references/equipment_catalog_index.md) 自动输出 Gate 2 三类清单：
+     - **直接复用 / 调参缩放**：按中文名命中 91 族库同类原型；尺寸一致直接加载 `.rfa`，长/径/高不同则调对应 `engine/src/bim_ai_studio/cadquery_models/` 参数化 builder 传新尺寸重出 BRep；
+     - **有厂家详图需新画/重画**：从新项目详图 DWG 提取总长、筒径、轮带/齿轮位置、法兰高程、平台爬梯，按既有模块化风格新增 builder；
+     - **库里无同类且无详图**：列出清单向用户确认外观与尺寸后再画，禁止闭眼乱凑。
 2. **三类基础精准区分（严禁盲目全加混凝土基础）**：
-   - ① **无基础悬挂/耳座设备**：如圆塔各层反应槽/除铁器、地坑顶部挂斗 `V10101..12`、高空单轨电动葫芦；
+   - ① **无基础悬挂/耳座设备**：如圆塔各层反应槽/除铁器、地坑顶部挂斗、高空单轨电动葫芦；
    - ② **地面混凝土墩/条基**：仅土建图纸明确画出的地坪机墩（离心风机、大型卧式滚筒、地面离心泵、地坑斗提机底靴墩）；
-   - ③ **钢结构支架/操作平台**：如 `A10108A/B` 乳化机钢支架、`W10113A/B` 失重秤共用钢平台、高位水箱/缓冲罐钢支腿。
+   - ③ **钢结构支架/操作平台**：如乳化机钢支架、失重秤共用钢平台、高位水箱/缓冲罐钢支腿。
 3. **BRep 校验 + 多视角预览 + 导出 `.rfa`**：
    - 先用 `.venv-cq` 运行校验与预览脚本确认 `all_valid=True`、底标高正确、零旧 `pipe_sweep` 浮件：
      ```powershell

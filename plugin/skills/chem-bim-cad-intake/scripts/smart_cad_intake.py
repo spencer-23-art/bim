@@ -288,7 +288,7 @@ def cmd_inspect(args: argparse.Namespace, cfg: dict, exe: Path | None, dl_err: s
 
     fallback_res = _tier2_stream_inspect(
         target=target,
-        tags_regex=args.tags_regex or r"\b[A-Z]\d{4,5}[A-Z]?\b",
+        tags_regex=args.tags_regex or r"\b[A-Z]{1,3}[-_]?\d{3,5}[A-Z]?\b",
         dxf_fallback=args.dxf_fallback,
         cache_dir=args.cache_dir,
         cfg=cfg,
