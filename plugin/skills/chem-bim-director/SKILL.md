@@ -34,7 +34,7 @@ description: 化工与造粒塔全专业 BIM 建模总控入口与路由调度�
 | **Step 1** | 双引擎直读 DWG（`maiyulao-cad` 拆图框/AEC审图/Diff + 大 DXF 流式兜底）、NWD 提取对齐 | `chem-bim-cad-intake` | 分图框 JPG、AEC 轴网门窗清单、绿色铁皮斗表、NWD 世界坐标差 `< 2mm` |
 | **Step 2** | 造粒塔（圆+方+收料盘+外走道+涂装）、投料地坑、混凝土框架 | `chem-bim-civil-tower` | 壁厚下厚上薄、层数+半层准确、楼梯无悬空/反向、洞口留空 |
 | **Step 3** | 钢结构厂房、门窗、围护瓦、室内天沟落水管、真实配色 | `chem-bim-steel-plant` | 柱间撑/系杆/隅撑/檩条齐全、`connections=0`、斜面瓦为 Roof、全真实材质 |
-| **Step 4** | 化工设备选型、91 族库复用、CadQuery BRep 建模、导出 RFA | `chem-bim-equipment-cq` | `all_valid=True`、3类基础不混用、无旧 `pipe_sweep` 浮件、RFA 无备份残留 |
+| **Step 4** | 已有 91 族库按中文名复用 + 新非标/缺族设备用 `text-to-cad` (`build123d`) 建模与导出 RFA | `chem-bim-equipment-cq` | `all_valid=True`、3类基础不混用、无旧 `pipe_sweep` 浮件、RFA 无备份残留 |
 | **Step 5** | 工艺绿色自制铁皮斗/溜槽、法兰对接、150mm 稠密碰撞清零 | `chem-bim-chutes-tieins` | 全部 `col=3` 溜槽覆盖、`max_gap_mm < 10`、非对接碰撞 `= 0`、6 视角 QA 图 |
 | **Step 6** | Revit 防跳过同步、5 专业视图、8088 工作台、Navisworks 交付 | `chem-bim-revit-delivery` | `.step` SHA256 强制同步、`failed=0`、`connections=0`、ODIS 正常 |
 

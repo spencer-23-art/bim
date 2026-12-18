@@ -54,6 +54,24 @@ def _check_maiyulao(exe_path: Path) -> dict:
         return {"ready": False, "path": str(exe_path), "error": str(exc)}
 
 
+def _check_cad_cli(cad_path: Path | None) -> dict:
+    if not cad_path or not cad_path.is_file():
+        return {"ready": False, "path": str(cad_path) if cad_path else None, "version": None}
+    try:
+        proc = subprocess.run(
+            [str(cad_path), "--version"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=10,
+        )
+        ver = (proc.stdout or proc.stderr or "").strip()
+        return {"ready": proc.returncode == 0, "path": str(cad_path), "version": ver}
+    except Exception as exc:
+        return {"ready": False, "path": str(cad_path), "error": str(exc)}
+
+
 def _http_get(url: str, timeout: float = 3.0) -> tuple[bool, str]:
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
@@ -94,6 +112,15 @@ def main() -> None:
     )
     maiyulao_info = _check_maiyulao(maiyulao_exe)
     mcp_cfg_exists = (_find_plugin_root() / "mcp_config.json").is_file()
+
+    cad_cands = [
+        os.environ.get("BIM_AI_CAD_CLI", ""),
+        cfg.get("cad_cli", ""),
+        shutil.which("cad") or "",
+        str(Path.home() / ".local" / "bin" / "cad.exe"),
+    ]
+    cad_found = next((Path(c) for c in cad_cands if c and Path(c).is_file()), None)
+    text_to_cad_info = _check_cad_cli(cad_found)
 
     rfa_files = [p for p in rfa_dir.rglob("*.rfa") if not p.name.lower().endswith(".0001.rfa")] if rfa_dir.exists() else []
 
@@ -139,6 +166,7 @@ def main() -> None:
             },
             "dual_engine_ready": bool(maiyulao_info.get("ready") and (acad_found or oda_found)),
         },
+        "text_to_cad": text_to_cad_info,
         "revit_2027": {
             "addin_manifest_exists": addin_file.exists(),
             "addin_dll_exists": (addin_dir / "BimAiStudio.RevitEngine.Addin.dll").exists(),

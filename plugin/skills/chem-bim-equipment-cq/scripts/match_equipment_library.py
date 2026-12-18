@@ -327,11 +327,11 @@ def match_single_equipment(
             f"核对新项目规格({spec or '见详图'})：尺寸一致直接复用 RFA，尺寸不同调用 `{best_fam['cq_module']}` 调整参数 {best_fam['key_params']} 重出新项目 BRep。"
         )
     elif best_fam:
-        bucket = "parametric_cq_from_vendor_dwg"
-        action = f"命中同类模块 `{best_fam['cq_module']}`，按新项目厂家详图参数化新建。"
+        bucket = "text_to_cad_from_vendor_dwg"
+        action = f"命中同类模块 `{best_fam['cq_module']}`，如外形/结构变化大或为非标定制，优先改用 text-to-cad (`build123d` + `cad` CLI) 按厂家详图新建并通过 export_b123d_to_master.py 导出。"
     else:
-        bucket = "new_custom_need_confirm"
-        action = "91 族库暂无同类原型：须向用户确认厂家详图或参考外观后再用 CadQuery 新建。"
+        bucket = "new_custom_text_to_cad"
+        action = "91 族库暂无同类原型：向用户确认厂家详图或参考外观后，使用 text-to-cad (`build123d` + OCCT / `cad` CLI) 建模并经 export_b123d_to_master.py 接入 Revit 与 91 族库。"
 
     return {
         "new_tag": tag,
@@ -408,8 +408,8 @@ def main() -> None:
     results = [match_single_equipment(e["tag"], e["name"], e["spec"], rfa_items) for e in entries]
     counts = {
         "reuse_rfa_or_parametric_scale": sum(1 for r in results if r["bucket"] == "reuse_rfa_or_parametric_scale"),
-        "parametric_cq_from_vendor_dwg": sum(1 for r in results if r["bucket"] == "parametric_cq_from_vendor_dwg"),
-        "new_custom_need_confirm": sum(1 for r in results if r["bucket"] == "new_custom_need_confirm"),
+        "text_to_cad_from_vendor_dwg": sum(1 for r in results if r["bucket"] == "text_to_cad_from_vendor_dwg"),
+        "new_custom_text_to_cad": sum(1 for r in results if r["bucket"] == "new_custom_text_to_cad"),
     }
     report = {
         "rfa_library_dir": str(rfa_dir),

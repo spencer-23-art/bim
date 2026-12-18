@@ -2,6 +2,7 @@ param(
     [switch]$SkipVenv,
     [switch]$SkipRevitAddin,
     [switch]$SkipMaiyulaoDownload,
+    [switch]$SkipTextToCadInstall,
     [string]$RevitVersion = "2027",
     [string]$CqPythonPath = "",
     [string]$MaiyulaoPath = ""
@@ -85,7 +86,7 @@ if ($LASTEXITCODE -gt 7) {
 $global:LASTEXITCODE = 0
 Write-Host "Plugin synced to: $PluginDst"
 
-Write-Host "=== [2/5] Resolving Native CAD Engine (maiyulao-cad: local-first, auto-download if absent) ==="
+Write-Host "=== [2/6] Resolving Native CAD Engine (maiyulao-cad: local-first, auto-download if absent) ==="
 $ResolvedMaiyulao = Resolve-LocalMaiyulao -ExplicitPath $MaiyulaoPath
 if ($ResolvedMaiyulao) {
     Write-Host "Found existing local maiyulao-cad: $ResolvedMaiyulao (using directly, no download needed)"
@@ -100,8 +101,35 @@ if ($ResolvedMaiyulao) {
     Write-Host "Skipping maiyulao-cad auto-download (-SkipMaiyulaoDownload)."
 }
 
+Write-Host "=== [3/6] Resolving text-to-cad (cad CLI + build123d: local-first, uv tool install if absent) ==="
+$ResolvedCadCli = $null
+foreach ($cand in @($env:BIM_AI_CAD_CLI, (Get-Command "cad" -ErrorAction SilentlyContinue | ForEach-Object { $_.Source }), (Join-Path $env:USERPROFILE ".local\bin\cad.exe"))) {
+    if ($cand -and (Test-Path $cand -PathType Leaf)) { $ResolvedCadCli = (Resolve-Path $cand).Path; break }
+}
+if ($ResolvedCadCli) {
+    Write-Host "Found existing local text-to-cad CLI: $ResolvedCadCli (using directly)"
+} elseif (-not $SkipTextToCadInstall) {
+    $UvCmdTmp = Get-Command "uv" -ErrorAction SilentlyContinue
+    $UvBin = if ($UvCmdTmp) { $UvCmdTmp.Source } elseif (Test-Path (Join-Path $env:USERPROFILE ".local\bin\uv.exe")) { (Join-Path $env:USERPROFILE ".local\bin\uv.exe") } else { $null }
+    if ($UvBin) {
+        try {
+            $env:DO_NOT_TRACK = "1"
+            & $UvBin tool install cad
+            $LocalCad = Join-Path $env:USERPROFILE ".local\bin\cad.exe"
+            if (Test-Path $LocalCad) { $ResolvedCadCli = (Resolve-Path $LocalCad).Path }
+            Write-Host "Installed text-to-cad CLI: $ResolvedCadCli"
+        } catch {
+            Write-Warning "Failed to install text-to-cad via uv tool install cad: $($_.Exception.Message)"
+        }
+    } else {
+        Write-Warning "uv not found; install text-to-cad manually with: irm https://www.texttocad.dev/install.ps1 | iex"
+    }
+} else {
+    Write-Host "Skipping text-to-cad installation (-SkipTextToCadInstall)."
+}
+
 if (-not $SkipRevitAddin) {
-    Write-Host "=== [3/5] Deploying Revit $RevitVersion Native Bridge Addin ==="
+    Write-Host "=== [4/6] Deploying Revit $RevitVersion Native Bridge Addin ==="
     $PrebuiltDir = Join-Path $RepoRoot "revit-engine\prebuilt\$RevitVersion"
     if (-not (Test-Path $PrebuiltDir)) {
         Write-Warning "No prebuilt addin for Revit $RevitVersion at $PrebuiltDir. Build from revit-engine/src with dotnet build."
@@ -166,6 +194,7 @@ $CfgObj = [ordered]@{
     cq_python        = if ($ResolvedCqPy) { $ResolvedCqPy } else { (Join-Path $RepoRoot ".venv-cq\Scripts\python.exe") }
     main_python      = if ($MainPy) { $MainPy } else { "python" }
     maiyulao_cad_exe = if ($ResolvedMaiyulao) { $ResolvedMaiyulao } else { $MaiyulaoCacheExe }
+    cad_cli          = if ($ResolvedCadCli) { $ResolvedCadCli } else { (Join-Path $env:USERPROFILE ".local\bin\cad.exe") }
 }
 $CfgJson = $CfgObj | ConvertTo-Json -Depth 4
 $CfgPath = Join-Path $PluginDst "platform_root.json"
