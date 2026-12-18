@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Validate CadQuery BRep masters (.step + .glb) and render multi-angle QA sheet.
+"""Validate OpenCASCADE BRep masters (.step + .glb) and render multi-angle QA sheet.
 
-Run under `.venv-cq/Scripts/python.exe`.
+Runs directly under main Python (trimesh + numpy + pillow, zero CadQuery needed).
 """
 from __future__ import annotations
 
@@ -100,7 +100,7 @@ def validate_and_render(masters_dir: Path, only: set[str] | None, out_png: Path 
         sheet = Image.new("RGB", (cols * (pw + 10) + 10, rows * (ph + 10) + 50), (255, 255, 255))
         draw = ImageDraw.Draw(sheet)
         font = ImageFont.load_default()
-        draw.text((14, 12), f"CadQuery BRep Masters QA ({len(panels)} items)", fill=(15, 23, 42), font=font)
+        draw.text((14, 12), f"OpenCASCADE BRep Masters QA ({len(panels)} items)", fill=(15, 23, 42), font=font)
         for idx, (mkey, tv, tn, tc) in enumerate(panels):
             r, c = divmod(idx, cols)
             x0, y0 = 10 + c * (pw + 10), 40 + r * (ph + 10)

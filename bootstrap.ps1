@@ -1,10 +1,9 @@
 param(
-    [switch]$SkipVenv,
+    [switch]$SkipPythonDeps,
     [switch]$SkipRevitAddin,
     [switch]$SkipMaiyulaoDownload,
     [switch]$SkipTextToCadInstall,
     [string]$RevitVersion = "2027",
-    [string]$CqPythonPath = "",
     [string]$MaiyulaoPath = ""
 )
 
@@ -50,7 +49,7 @@ function Install-MaiyulaoFromGitHub {
     $fallbackUrl = "https://github.com/daugf2527/maiyulao-cad/releases/download/v11.4.0/maiyulao-cad-v11.4.0-windows-x86_64.zip"
     $downloadUrl = $fallbackUrl
     try {
-        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/daugf2527/maiyulao-cad/releases/latest" -Headers @{ "User-Agent" = "chemical-plant-bim/1.1" } -TimeoutSec 20
+        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/daugf2527/maiyulao-cad/releases/latest" -Headers @{ "User-Agent" = "chemical-plant-bim/1.4" } -TimeoutSec 20
         $asset = $rel.assets | Where-Object { $_.name -like "*-windows-x86_64.zip" -and $_.name -notlike "*win7*" } | Select-Object -First 1
         if ($asset -and $asset.browser_download_url) {
             $downloadUrl = $asset.browser_download_url
@@ -77,7 +76,7 @@ function Install-MaiyulaoFromGitHub {
     return (Resolve-Path $MaiyulaoCacheExe).Path
 }
 
-Write-Host "=== [1/5] Installing Antigravity Plugin: chemical-plant-bim ==="
+Write-Host "=== [1/5] Installing Antigravity Plugin: chemical-plant-bim (v1.4.0 Zero-CadQuery) ==="
 New-Item -ItemType Directory -Force -Path $PluginDst | Out-Null
 robocopy $PluginSrc $PluginDst /MIR /XD __pycache__ /XF *.pyc platform_root.json mcp_config.json | Out-Null
 if ($LASTEXITCODE -gt 7) {
@@ -86,7 +85,7 @@ if ($LASTEXITCODE -gt 7) {
 $global:LASTEXITCODE = 0
 Write-Host "Plugin synced to: $PluginDst"
 
-Write-Host "=== [2/6] Resolving Native CAD Engine (maiyulao-cad: local-first, auto-download if absent) ==="
+Write-Host "=== [2/5] Resolving 2D CAD Engine (maiyulao-cad: local-first, auto-download if absent) ==="
 $ResolvedMaiyulao = Resolve-LocalMaiyulao -ExplicitPath $MaiyulaoPath
 if ($ResolvedMaiyulao) {
     Write-Host "Found existing local maiyulao-cad: $ResolvedMaiyulao (using directly, no download needed)"
@@ -101,7 +100,7 @@ if ($ResolvedMaiyulao) {
     Write-Host "Skipping maiyulao-cad auto-download (-SkipMaiyulaoDownload)."
 }
 
-Write-Host "=== [3/6] Resolving text-to-cad (cad CLI + build123d: local-first, uv tool install if absent) ==="
+Write-Host "=== [3/5] Resolving 3D BRep Engine (text-to-cad / build123d: local-first, uv tool install if absent) ==="
 $ResolvedCadCli = $null
 foreach ($cand in @($env:BIM_AI_CAD_CLI, (Get-Command "cad" -ErrorAction SilentlyContinue | ForEach-Object { $_.Source }), (Join-Path $env:USERPROFILE ".local\bin\cad.exe"))) {
     if ($cand -and (Test-Path $cand -PathType Leaf)) { $ResolvedCadCli = (Resolve-Path $cand).Path; break }
@@ -129,7 +128,7 @@ if ($ResolvedCadCli) {
 }
 
 if (-not $SkipRevitAddin) {
-    Write-Host "=== [4/6] Deploying Revit $RevitVersion Native Bridge Addin ==="
+    Write-Host "=== [4/5] Deploying Revit $RevitVersion Native Bridge Addin & Main Python deps ==="
     $PrebuiltDir = Join-Path $RepoRoot "revit-engine\prebuilt\$RevitVersion"
     if (-not (Test-Path $PrebuiltDir)) {
         Write-Warning "No prebuilt addin for Revit $RevitVersion at $PrebuiltDir. Build from revit-engine/src with dotnet build."
@@ -148,51 +147,29 @@ if (-not $SkipRevitAddin) {
         Write-Host "Revit $RevitVersion Addin installed to: $OutAddin"
     }
 } else {
-    Write-Host "=== [3/5] Skipping Revit Addin deployment (-SkipRevitAddin) ==="
+    Write-Host "=== [4/5] Skipping Revit Addin deployment (-SkipRevitAddin) ==="
 }
 
-$ResolvedCqPy = $CqPythonPath
-if (-not $SkipVenv) {
-    Write-Host "=== [4/5] Setting up Python environments (Main + .venv-cq) ==="
-    $MainPyCmd = Get-Command python -ErrorAction Stop
-    & $MainPyCmd.Source -m pip install -e $EngineDir
-    if ($LASTEXITCODE -ne 0) { throw "pip install -e engine failed." }
-
-    $CqVenvDir = Join-Path $RepoRoot ".venv-cq"
-    $ReqCq = Join-Path $RepoRoot "requirements-cq.txt"
-    $UvCmd = Get-Command uv -ErrorAction SilentlyContinue
-    if ($UvCmd) {
-        if (-not (Test-Path $CqVenvDir)) {
-            & $UvCmd.Source venv $CqVenvDir --python 3.12
-        }
-        & $UvCmd.Source pip install --python (Join-Path $CqVenvDir "Scripts\python.exe") -r $ReqCq
+$MainPy = (Get-Command python -ErrorAction Stop).Source
+if (-not $SkipPythonDeps) {
+    Write-Host "Installing lightweight main Python deps (bim-ai-studio + trimesh/numpy/pillow, ZERO CadQuery)..."
+    $UvCmdMain = Get-Command "uv" -ErrorAction SilentlyContinue
+    $UvBinMain = if ($UvCmdMain) { $UvCmdMain.Source } elseif (Test-Path (Join-Path $env:USERPROFILE ".local\bin\uv.exe")) { (Join-Path $env:USERPROFILE ".local\bin\uv.exe") } else { $null }
+    if ($UvBinMain) {
+        & $UvBinMain pip install --python $MainPy -e $EngineDir
     } else {
-        if (-not (Test-Path $CqVenvDir)) {
-            & $MainPyCmd.Source -m venv $CqVenvDir
-        }
-        & (Join-Path $CqVenvDir "Scripts\python.exe") -m pip install -r $ReqCq
+        & $MainPy -m pip install -e $EngineDir
     }
-    $ResolvedCqPy = Join-Path $CqVenvDir "Scripts\python.exe"
+    if ($LASTEXITCODE -ne 0) { throw "pip install -e engine failed." }
 } else {
-    Write-Host "=== [4/5] Skipping venv creation (-SkipVenv) ==="
-    if (-not $ResolvedCqPy) {
-        $Cands = @(
-            (Join-Path $RepoRoot ".venv-cq\Scripts\python.exe"),
-            (Join-Path (Split-Path $RepoRoot -Parent) "bim-ai-studio\.venv-cq\Scripts\python.exe")
-        )
-        foreach ($c in $Cands) {
-            if (Test-Path $c) { $ResolvedCqPy = $c; break }
-        }
-    }
+    Write-Host "Skipping main Python pip install (-SkipPythonDeps)."
 }
 
-$MainPy = (Get-Command python -ErrorAction SilentlyContinue).Source
 $CfgObj = [ordered]@{
     repo_root        = $RepoRoot
     engine_src       = $EngineSrc
     rfa_library      = $RfaLibDir
-    cq_python        = if ($ResolvedCqPy) { $ResolvedCqPy } else { (Join-Path $RepoRoot ".venv-cq\Scripts\python.exe") }
-    main_python      = if ($MainPy) { $MainPy } else { "python" }
+    main_python      = $MainPy
     maiyulao_cad_exe = if ($ResolvedMaiyulao) { $ResolvedMaiyulao } else { $MaiyulaoCacheExe }
     cad_cli          = if ($ResolvedCadCli) { $ResolvedCadCli } else { (Join-Path $env:USERPROFILE ".local\bin\cad.exe") }
 }
@@ -220,6 +197,6 @@ if ($ResolvedMaiyulao -and (Test-Path $ResolvedMaiyulao)) {
 
 Write-Host "=== [5/5] Running Preflight Verification ==="
 $PreflightScript = Join-Path $PluginDst "skills\chem-bim-director\scripts\preflight_env.py"
-& $CfgObj.main_python $PreflightScript --workspace $RepoRoot
+& $MainPy $PreflightScript --workspace $RepoRoot
 if ($LASTEXITCODE -ne 0) { throw "Preflight check exited with error $LASTEXITCODE" }
-Write-Host "Bootstrap complete! Plugin 'chemical-plant-bim' is ready."
+Write-Host "Bootstrap complete! Plugin 'chemical-plant-bim' v1.4.0 (Zero-CadQuery / text-to-cad) is ready."

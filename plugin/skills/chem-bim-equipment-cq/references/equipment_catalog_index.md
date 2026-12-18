@@ -17,4 +17,4 @@
 | `11_工艺特殊管件与管托` | 2 | `pipe_shoe_j3_800_440` (`TG-10114` 管托), `pipe_shoe_j3_800_340` (`TG-10114a` 管托) | `pipe_connectors.py` |
 | `12_厂房配套构件与标识` | 8 | `plant_gutter_north_h/l`, `plant_gutter_south`, `plant_downspout_dn150_high/low`, `plant_ladder_wt2a_480`, `plant_ladder_wt3c_144`, `tower_logo_yth` | `plant_drainage.py`, `handling_and_special.py`, `tower_signage.py` |
 
-> **跨项目双轨复用铁律（已有91族库不变 + 缺族/非标改用 `text-to-cad`）**：表里文件名开头的 `C10101` / `M10116` / `L10115` 仅是原型来源编号，**新项目位号全变也完全不受影响**。统一运行 `scripts/match_equipment_library.py` 按中文设备名称与同义词自动匹配：命中已有族库则直接复用 `.rfa` 或微调对应 CadQuery 模块参数；一旦遇到**新非标设备或 91 族库暂无原型的新设备**，优先改用 **`text-to-cad`（`build123d` + OCCT + `cad` CLI）**新建模型，再经 `scripts/export_b123d_to_master.py` 导出 `.step`/`.glb`/manifest 接入 Revit 同步与 RFA 族库。
+> **跨项目零 CadQuery 复用铁律（91 族库直用 + 新建/改尺寸 100% 走 `text-to-cad`）**：表里文件名开头的 `C10101` / `M10116` / `L10115` 仅是原型来源编号，**新项目位号全变不受影响**。统一运行 `scripts/match_equipment_library.py` 按中文设备名称与同义词自动匹配：尺寸一致直接加载 `rfa-library/` 对应 `.rfa`；凡需改尺寸（如滚筒长度、斗提高度不同）或新非标/缺族设备，**100% 用 `text-to-cad`（`build123d` + `run_b123d.py` + `export_b123d_to_master.py`）重绘真 BRep 并入库新 `.rfa`**（上表右列模块仅作历史尺寸与避坑参数参考蓝本，不再运行 CadQuery）。

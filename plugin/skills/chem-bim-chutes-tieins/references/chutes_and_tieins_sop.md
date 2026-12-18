@@ -10,7 +10,7 @@
    - 大跨度/大断面下料斗加中间槽钢加强筋环（`stiffener_segs`）；
    - 穿混凝土/钢平台楼板标高处自动生成穿板防漏止水套环（`slab_zs`）；
    - 三通分料口配三通箱 + 电动执行器；缓冲仓出口配手动/气动插板阀。
-3. **完全项目无关的数据驱动建模**：旧项目的 `process_chutes.py` 仅作历史参考案例；新项目一律通过 `scripts/build_custom_chutes.py` + 项目专属 `chutes_spec.json` 声明每个非标铁皮斗的世界坐标站点 `[wx, wy, wz, sx, sy]`、`slab_zs`、`stiffener_segs`、`head_hoods`、`slide_gates`、`diverter_valves` 与 `top_gratings`，无需改写一行引擎源码即可编译出全套多材质 OpenCASCADE BRep `.step` + `.glb`。
+3. **完全项目无关的 `text-to-cad` (`build123d`) 数据驱动建模（零 CadQuery）**：旧项目的 `process_chutes.py` 仅作历史参考案例；新项目一律通过 `scripts/build_custom_chutes.py` + 项目专属 `chutes_spec.json` 声明每个非标铁皮斗的世界坐标站点 `[wx, wy, wz, sx, sy]`、`slab_zs`、`stiffener_segs`、`head_hoods`、`slide_gates`、`diverter_valves` 与 `top_gratings`，直接由 `build123d`（OCCT）编译出全套多材质 `.step` + 标准 Y-up PBR `.glb`，无需 `.venv-cq`。
 
 ---
 

@@ -321,14 +321,14 @@ def match_single_equipment(
 
     dims = _extract_dim_tokens(spec)
     if best_fam and top_rfas:
-        bucket = "reuse_rfa_or_parametric_scale"
+        bucket = "reuse_rfa_or_text_to_cad_resize"
         action = (
             f"命中族库类别【{best_fam['family']}】（关键词: {matched_kw}）。"
-            f"核对新项目规格({spec or '见详图'})：尺寸一致直接复用 RFA，尺寸不同调用 `{best_fam['cq_module']}` 调整参数 {best_fam['key_params']} 重出新项目 BRep。"
+            f"核对新项目规格({spec or '见详图'})：尺寸一致直接加载复用 RFA；若尺寸不同，参照 `{best_fam['cq_module']}` 的参数清单 {best_fam['key_params']} 使用 text-to-cad (`build123d` + `export_b123d_to_master.py`) 现建新尺寸 BRep 并入库。"
         )
     elif best_fam:
         bucket = "text_to_cad_from_vendor_dwg"
-        action = f"命中同类模块 `{best_fam['cq_module']}`，如外形/结构变化大或为非标定制，优先改用 text-to-cad (`build123d` + `cad` CLI) 按厂家详图新建并通过 export_b123d_to_master.py 导出。"
+        action = f"命中同类设备类型（参考蓝本 `{best_fam['cq_module']}`），使用 text-to-cad (`build123d` + `cad` CLI) 按新项目厂家详图新建并通过 export_b123d_to_master.py 导出。"
     else:
         bucket = "new_custom_text_to_cad"
         action = "91 族库暂无同类原型：向用户确认厂家详图或参考外观后，使用 text-to-cad (`build123d` + OCCT / `cad` CLI) 建模并经 export_b123d_to_master.py 接入 Revit 与 91 族库。"
@@ -407,7 +407,7 @@ def main() -> None:
 
     results = [match_single_equipment(e["tag"], e["name"], e["spec"], rfa_items) for e in entries]
     counts = {
-        "reuse_rfa_or_parametric_scale": sum(1 for r in results if r["bucket"] == "reuse_rfa_or_parametric_scale"),
+        "reuse_rfa_or_text_to_cad_resize": sum(1 for r in results if r["bucket"] == "reuse_rfa_or_text_to_cad_resize"),
         "text_to_cad_from_vendor_dwg": sum(1 for r in results if r["bucket"] == "text_to_cad_from_vendor_dwg"),
         "new_custom_text_to_cad": sum(1 for r in results if r["bucket"] == "new_custom_text_to_cad"),
     }
