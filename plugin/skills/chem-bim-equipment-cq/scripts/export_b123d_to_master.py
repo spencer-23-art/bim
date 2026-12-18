@@ -4,13 +4,7 @@ bim-ai-studio `_masters/<master_key>/` protocol (`01_<MAT>.step` + `<master_key>
 + `<master_key>_manifest.json`), ready for Revit 2027 `/apply_batch`, 150mm clash audit,
 and `export_rfa_batch.py`.
 
-Usage as library inside a build123d script:
-    from export_b123d_to_master import export_build123d_master
-    manifest = export_build123d_master(
-        master_key="fan_custom_01",
-        material_shapes={"EQUIP_CS_VESSEL": volute, "EQUIP_MOTOR": motor, ...},
-        out_dir=Path("output/cadquery_parts/_masters"),
-    )
+Zero external dependencies beyond build123d itself (uses native OCCT export_step & colored export_gltf).
 """
 from __future__ import annotations
 
@@ -35,20 +29,6 @@ MATERIAL_RGBA: dict[str, tuple[int, int, int, int]] = {
 }
 
 
-def _tessellate_shape_to_trimesh(shape: Any, rgba: tuple[int, int, int, int], tolerance: float = 0.8):
-    import numpy as np
-    import trimesh
-
-    verts, tris = shape.tessellate(tolerance=tolerance)
-    if not verts or not tris:
-        return None
-    v_arr = np.array([(v.X, v.Y, v.Z) for v in verts], dtype=np.float64)
-    f_arr = np.array(tris, dtype=np.int64)
-    mesh = trimesh.Trimesh(vertices=v_arr, faces=f_arr, process=False)
-    mesh.visual.face_colors = np.tile(np.array(rgba, dtype=np.uint8), (len(f_arr), 1))
-    return mesh
-
-
 def export_build123d_master(
     master_key: str,
     material_shapes: dict[str, Any],
@@ -56,16 +36,15 @@ def export_build123d_master(
     *,
     tess_tolerance: float = 0.8,
 ) -> dict[str, Any]:
-    """Export build123d shapes grouped by material key to STEP + GLB + manifest JSON."""
-    from build123d import Compound, export_step  # type: ignore
-    import trimesh
+    """Export build123d shapes grouped by material key to STEP + colored GLB + manifest JSON."""
+    from build123d import Color, Compound, export_gltf, export_step  # type: ignore
 
     out_root = Path(out_dir).resolve()
     mdir = out_root / master_key
     mdir.mkdir(parents=True, exist_ok=True)
 
     parts_meta: list[dict[str, Any]] = []
-    scene = trimesh.Scene()
+    colored_groups: list[Any] = []
     all_mins: list[list[float]] = []
     all_maxs: list[list[float]] = []
 
@@ -88,17 +67,21 @@ def export_build123d_master(
         idx += 1
         part_name = f"{idx:02d}_{mat_key}"
         step_path = mdir / f"{part_name}.step"
-        export_step(comp, str(step_path))
 
-        all_valid = all(bool(s.is_valid()) for s in solids if hasattr(s, "is_valid"))
+        rgba = MATERIAL_RGBA.get(mat_key, (180, 188, 196, 255))
+        comp.label = part_name
+        comp.color = Color(rgba[0] / 255.0, rgba[1] / 255.0, rgba[2] / 255.0, rgba[3] / 255.0)
+        export_step(comp, str(step_path))
+        colored_groups.append(comp)
+
+        def _is_valid(solid: Any) -> bool:
+            v = getattr(solid, "is_valid", True)
+            return bool(v() if callable(v) else v)
+
+        all_valid = all(_is_valid(s) for s in solids)
         bb = comp.bounding_box()
         all_mins.append([float(bb.min.X), float(bb.min.Y), float(bb.min.Z)])
         all_maxs.append([float(bb.max.X), float(bb.max.Y), float(bb.max.Z)])
-
-        rgba = MATERIAL_RGBA.get(mat_key, (180, 188, 196, 255))
-        mesh = _tessellate_shape_to_trimesh(comp, rgba, tolerance=tess_tolerance)
-        if mesh is not None:
-            scene.add_geometry(mesh, node_name=part_name, geom_name=part_name)
 
         parts_meta.append({
             "name": part_name,
@@ -112,8 +95,9 @@ def export_build123d_master(
     if not parts_meta:
         raise ValueError(f"No valid build123d solids supplied for master_key={master_key}")
 
+    assembly = Compound(label=master_key, children=colored_groups)
     glb_path = mdir / f"{master_key}.glb"
-    scene.export(str(glb_path))
+    export_gltf(assembly, str(glb_path), binary=True, linear_deflection=tess_tolerance, angular_deflection=0.15)
 
     bbox = [
         round(min(m[0] for m in all_mins), 2),
@@ -137,13 +121,13 @@ def export_build123d_master(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Check build123d & trimesh availability for exporting text-to-cad masters to Revit."
+        description="Check build123d availability for exporting text-to-cad masters to Revit."
     )
-    parser.add_argument("--check", action="store_true", help="Verify build123d + trimesh imports")
+    parser.add_argument("--check", action="store_true", help="Verify build123d import")
     args = parser.parse_args()
     if args.check:
         info = {}
-        for mod in ("build123d", "trimesh", "numpy"):
+        for mod in ("build123d",):
             try:
                 m = __import__(mod)
                 info[mod] = getattr(m, "__version__", "ok")
